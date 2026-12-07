@@ -13,11 +13,11 @@
 | ETU 2 (numéro étudiant du membre 2) | ETU004221 |
 | Contexte choisi (gargote, papeterie, autre) | Gargote |
 | Nom du projet | Gargote |
-| Adresse du dépôt Git | https://github.com/Aliah-hub/Gargote |
+| Adresse du dépôt Git | https://github.com/Aliah-hub/Gargote.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
----
+---    
 
 ## Vue d'ensemble
 
@@ -44,7 +44,7 @@
 
 **Répartition du travail pour cette étape :** Création de `.gitignore` et de `CONVENTIONS.md` (règles Git et partage du travail) par ETU004352 et ETU004221.
 
-**Difficultés rencontrées :** Le dépôt Git est créé sur `main` et relié à `https://github.com/Aliah-hub/Gargote`. Il reste à envoyer les fichiers sur GitHub et ajouter ETU004221 comme collaborateur.
+**Difficultés rencontrées :** Le dépôt Git est créé sur `main` et relié à `https://github.com/Aliah-hub/Gargote.git`. Il reste à envoyer les fichiers sur GitHub et ajouter ETU004221 comme collaborateur.
 
 ---
 
