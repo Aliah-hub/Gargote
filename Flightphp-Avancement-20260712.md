@@ -1,0 +1,208 @@
+# Suivi d'avancement du binôme
+
+> Fichier à remplir au fil du projet et à rendre au format Markdown.
+> Garder la structure telle quelle : remplacer uniquement les champs `…` et cocher les cases `[x]`.
+
+## Identité du binôme
+
+| Champ | Valeur |
+|---|---|
+| Membre 1 (nom, prénom) | Aliah-hub |
+| ETU 1 (numéro étudiant du membre 1) | ETU004352 |
+| Membre 2 (nom, prénom) | sharone-tech  |
+| ETU 2 (numéro étudiant du membre 2) | ETU004221 |
+| Contexte choisi (gargote, papeterie, autre) | Gargote |
+| Nom du projet | Gargote |
+| Adresse du dépôt Git | https://github.com/Aliah-hub/Gargote |
+
+**Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
+
+---
+
+## Vue d'ensemble
+
+| # | Étape | Statut | Date de fin |
+|---|---|---|---|
+| 1 | Organisation du binôme | En cours | … |
+| 2 | Environnement installé | En cours | … |
+| 3 | Premier « Hello » avec Flight | À faire | … |
+| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 2026-12-07 |
+| 5 | Modèle de données et base SQLite | En cours | … |
+| 6 | Première entité de bout en bout (clients) | À faire | … |
+| 7 | Authentification et rôles | À faire | … |
+| 8 | Maquettes et retours visuels | À faire | … |
+| 9 | Jalon de fin de séance | À faire | … |
+
+---
+
+## Étape 1 : Organisation du binôme
+
+- [x] Contexte et nom du projet choisis
+- [ ] Dépôt Git partagé créé, les deux membres y ont accès
+- [x] `.gitignore` en place (au minimum `vendor/`)
+- [x] Règles de travail écrites (branches, messages de commit)
+
+**Répartition du travail pour cette étape :** Création de `.gitignore` et de `CONVENTIONS.md` (règles Git et partage du travail) par ETU004352 et ETU004221.
+
+**Difficultés rencontrées :** Le dépôt Git est créé sur `main` et relié à `https://github.com/Aliah-hub/Gargote`. Il reste à envoyer les fichiers sur GitHub et ajouter ETU004221 comme collaborateur.
+
+---
+
+## Étape 2 : Environnement
+
+- [x] PHP installé (version : 8.3.6)
+- [ ] Composer installé (version : à installer)
+- [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
+- [ ] Environnement identique ou comparable chez les deux membres
+
+**Difficultés rencontrées et solutions trouvées :** `php` (8.3.6), `pdo_sqlite` et `sqlite3` (3.45.1) sont prêts. Mais `composer` n'est pas encore installé sur l'ordinateur. Il faudra l'installer pour ajouter FlightPHP.
+
+---
+
+## Étape 3 : Premier « Hello » avec Flight
+
+- [ ] FlightPHP installé
+- [ ] Une première route répond dans le navigateur
+- [ ] Choix de départ : ~~minimal~~ / squelette (architecture FlightMVC prévue dans `ARCHITECTURE.md`)
+- [ ] Le rôle de chaque dossier ou fichier principal est compris
+
+**Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
+
+…
+
+---
+
+## Étape 4 : Cahier des charges et note de recherche
+
+- [x] Cahier des charges lu par les deux membres
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Réponses aux pistes de recherche commencées
+
+**Droits par rôle :** (détail complet dans `ROLES_ET_DROITS.md`)
+
+| Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
+|---|---|---|---|---|
+| Inscription, connexion, mot de passe oublié | Oui | — | — | — |
+| Profil personnel & changement mot de passe | Non | Oui | Oui | Oui |
+| Clients : lister, voir, créer, modifier | Non | Oui | Oui | Oui |
+| Clients : supprimer (suppression logique) | Non | Non | Oui | Oui |
+| Produits & catégories : consulter la carte | Non | Oui | Oui | Oui |
+| Produits & catégories : créer, modifier, supprimer | Non | Non | Oui | Oui |
+| Commandes : créer et gérer ses commandes | Non | Oui | Oui | Oui |
+| Commandes : voir/gérer toutes les commandes, annuler | Non | Non | Oui | Oui |
+| Tableau de bord (indicateurs & graphique) | Non | Non | Oui | Oui |
+| Gestion des comptes/rôles & journal `AuditLog` | Non | Non | Non | Oui |
+
+**Pistes de recherche traitées :** (31 pistes complètes dans `note-recherche-gargote.md`)
+
+| Piste | Réponse en 3 à 5 lignes | Source consultée |
+|---|---|---|
+| Stockage des mots de passe & sessions | Les mots de passe sont hachés avec `password_hash()` (Argon2id), jamais stockés en clair. L'application utilise les sessions PHP avec régénération d'identifiant à la connexion (`session_regenerate_id(true)`). | OWASP (Password Storage, Session Management), Manuel PHP |
+| Autorisation & contrôle côté serveur | L'authentification identifie l'utilisateur ; l'autorisation vérifie ses droits. Chaque route protégée utilise un middleware serveur (`AuthMiddleware`) qui vérifie le rôle en session et la propriété des commandes (code `403` en cas de refus). | OWASP Top 10 (A01), FlightPHP (Middleware) |
+| Listes, pagination & problème N+1 | La pagination (`LIMIT`/`OFFSET`), la recherche, les filtres et le tri sur liste blanche se font côté serveur en SQLite via requêtes préparées PDO. Les fiches détail utilisent des `JOIN` pour éviter les requêtes multiples dans une boucle (N+1). | Documentation SQLite, Vlad Mihalcea (N+1) |
+| Formulaires, PRG & suppression logique | La validation est effectuée côté serveur (`Validator`) avec conservation de la saisie en cas d'erreur, jeton CSRF et pattern Post/Redirect/Get (PRG). Les clients et produits utilisent une suppression logique (`deleted_at`) pour préserver l'historique des commandes. | OWASP (Input Validation, CSRF), Documentation SQLite |
+| Design, accessibilité & tableau de bord | Grille 12 colonnes (espacements multiples de 8 px), contraste minimal 4,5:1 (WCAG 2.2) et zones tactiles de 44 × 44 px pour les boutons principaux. Le tableau de bord affiche au maximum 3 indicateurs clés avec période et 1 graphique sur 30 jours. | W3C WCAG 2.2, Material Design 3, Stephen Few, NN/g |
+
+---
+
+## Étape 5 : Modèle de données et base SQLite
+
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [x] Fichier `schema.sql` écrit (regroupé dans `gargote.sql`)
+- [x] Fichier `seed.sql` avec des données de démonstration (regroupé dans `gargote.sql`)
+- [x] Base SQLite créée à partir des scripts (`database/gargote.db` testée avec `sqlite3`)
+- [ ] Connexion PDO fonctionnelle
+
+**Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
+
+Il y a 7 tables dans `MODELE_DONNEES.md` et `gargote.sql` : `users`, `customers`, `categories`, `products`, `orders`, `order_lines` et `audit_logs`. Les prix sont en nombres entiers (`INTEGER`, en Ariary). On utilise `deleted_at` pour cacher les éléments supprimés au lieu de les effacer, et on protège les liens avec `ON DELETE RESTRICT` (et `CASCADE` seulement entre `orders` et `order_lines`).
+
+**Difficultés rencontrées :** Aucune. Le fichier `gargote.sql` fonctionne sans erreur avec `sqlite3`.
+
+---
+
+## Étape 6 : Première entité de bout en bout (clients)
+
+| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Liste | [ ] | … | ETU 1 (ETU004352) |
+| Pagination | [ ] | … | ETU 1 (ETU004352) |
+| Détail | [ ] | … | ETU 1 (ETU004352) |
+| Page 404 pour un identifiant inexistant | [ ] | … | ETU 2 (ETU004221) & ETU 1 |
+| Formulaire de création avec validation côté serveur | [ ] | … | ETU 1 (ETU004352) |
+| Modification | [ ] | … | ETU 1 (ETU004352) |
+| Suppression avec confirmation | [ ] | … | ETU 1 (ETU004352) |
+
+**Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
+
+…
+
+---
+
+## Étape 7 : Authentification et rôles
+
+| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Inscription | [ ] | … | ETU 1 (ETU004352) |
+| Connexion avec mot de passe haché | [ ] | … | ETU 1 (ETU004352) |
+| Déconnexion | [ ] | … | ETU 1 (ETU004352) |
+| Protection des pages selon le rôle | [ ] | … | Les deux |
+| Contrôle des droits sur chaque route | [ ] | … | Les deux |
+
+**Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
+
+…
+
+---
+
+## Étape 8 : Maquettes et retours visuels
+
+- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [ ] Messages de succès et d'erreur présents
+- [ ] État « liste vide » présent
+- [ ] Indicateur de chargement ou retour après une action
+
+**Décisions de design prises (couleurs, polices, composants) :** …
+
+---
+
+## Étape 9 : Jalon de fin de séance
+
+- [ ] Dépôt Git propre, avec un historique de commits lisible
+- [ ] `README` expliquant comment installer et lancer le projet
+- [ ] Base SQLite créée par script
+- [ ] Liste des clients affichée depuis la base
+
+**Adresse du dernier commit : …**
+
+---
+
+## Journal de séance
+
+Une ligne par séance de travail.
+
+| Date | Durée | Réalisé | Reste à faire | Blocages |
+|---|---|---|---|---|
+| 2026-12-07 | 2h | Lecture des 2 PDF, mise à jour de `note-recherche-gargote.md`, création des `.md` (`README.md`, `ROLES_ET_DROITS.md`, `MODELE_DONNEES.md`, `ARCHITECTURE.md`, `CONVENTIONS.md`), `.gitignore` et `gargote.sql`. | Envoyer le dépôt sur GitHub, installer Composer et FlightMVC (`my-project`), puis coder le site après le feu vert. | `composer` absent sur le poste ; push GitHub demande l'authentification. |
+
+---
+
+## Répartition globale du travail
+
+| Membre | Principales contributions |
+|---|---|
+| Membre 1 (`KOJA RAZAFITSOTRA Aliah Sakina` — `ETU004352`) | Dépôt Git et `.gitignore` ; tables `users`, `customers`, `audit_logs` ; connexion (`Argon2id`), sessions, CSRF et `AuthMiddleware` (4 rôles) ; pages Clients (liste, détail, ajout, modif, suppression) ; profil et changement de mot de passe ; gestion des comptes/rôles (admin) et journal des actions ; `README.md` et tests de sécurité (403/404). |
+| Membre 2 (`ANDRIAMANGA Sharone` — `ETU004221`) | Structure FlightMVC (`app/config/`, `routes.php`, `services.php`) et pages d'erreur (`403`, `404`, `500`) ; tables `categories`, `products`, `orders`, `order_lines` et index ; pages Catégories et Plats ; pages Commandes avec plusieurs lignes (calcul du total, statuts) ; tableau de bord (3 chiffres + 1 graphique), maquettes et corbeille. |
+
+---
+
+## Bilan du binôme
+
+**Points réussis :** …
+
+**Difficultés principales du projet :** …
+
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+
+**Points à reprendre avec l'enseignant :** …
