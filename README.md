@@ -8,8 +8,8 @@ On utilise **FlightPHP (FlightMVC)** et une base de données **SQLite**.
 
 | Rôle | Nom et prénom | Numéro étudiant |
 |---|---|---|
-| Membre 1 | KOJA RAZAFITSOTRA Aliah Sakina | ETU004352 |
-| Membre 2 | ANDRIAMANGA Sharone | ETU004221 |
+| Membre 1 | Aliah-hub | ETU004352 |
+| Membre 2 | Sharone-tech | ETU004221 |
 
 ## Ce qu'il faut sur l'ordinateur
 
