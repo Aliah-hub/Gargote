@@ -17,7 +17,7 @@
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
----    
+---
 
 ## Vue d'ensemble
 
@@ -25,11 +25,11 @@
 |---|---|---|---|
 | 1 | Organisation du binôme | En cours | … |
 | 2 | Environnement installé | En cours | … |
-| 3 | Premier « Hello » avec Flight | À faire | … |
+| 3 | Premier « Hello » avec Flight | Terminé | 2026-12-07 |
 | 4 | Cahier des charges lu et note de recherche commencée | Terminé | 2026-12-07 |
-| 5 | Modèle de données et base SQLite | En cours | … |
+| 5 | Modèle de données et base SQLite | Terminé | 2026-12-07 |
 | 6 | Première entité de bout en bout (clients) | À faire | … |
-| 7 | Authentification et rôles | À faire | … |
+| 7 | Authentification et rôles | En cours | … |
 | 8 | Maquettes et retours visuels | À faire | … |
 | 9 | Jalon de fin de séance | À faire | … |
 
@@ -61,14 +61,16 @@
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ ] FlightPHP installé
-- [ ] Une première route répond dans le navigateur
-- [ ] Choix de départ : ~~minimal~~ / squelette (architecture FlightMVC prévue dans `ARCHITECTURE.md`)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [x] FlightPHP installé (copié depuis le squelette `my-project` du cours)
+- [x] Une première route répond dans le navigateur (`/login`, `/register`, `/dashboard`)
+- [x] Choix de départ : ~~minimal~~ / squelette (architecture FlightMVC prévue dans `ARCHITECTURE.md`)
+- [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
-…
+1. Le navigateur demande une adresse (ex. `/login`), qui arrive dans `public/index.php` puis `app/config/bootstrap.php`.
+2. `routes.php` regarde l'adresse, passe par les middlewares (`SecurityHeadersMiddleware`, `AuthMiddleware`) et appelle le contrôleur (`AuthController`).
+3. Le contrôleur lit SQLite via le modèle (`User.php`) si besoin, puis renvoie la page HTML depuis `app/views/` (ou redirige).
 
 ---
 
@@ -112,7 +114,7 @@
 - [x] Fichier `schema.sql` écrit (regroupé dans `gargote.sql`)
 - [x] Fichier `seed.sql` avec des données de démonstration (regroupé dans `gargote.sql`)
 - [x] Base SQLite créée à partir des scripts (`database/gargote.db` testée avec `sqlite3`)
-- [ ] Connexion PDO fonctionnelle
+- [x] Connexion PDO fonctionnelle (`app/config/services.php` avec `PRAGMA foreign_keys = ON;`)
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
@@ -144,9 +146,9 @@ Il y a 7 tables dans `MODELE_DONNEES.md` et `gargote.sql` : `users`, `customers`
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | ETU 1 (ETU004352) |
-| Connexion avec mot de passe haché | [ ] | … | ETU 1 (ETU004352) |
-| Déconnexion | [ ] | … | ETU 1 (ETU004352) |
+| Inscription | [x] | 2026-12-07 | ETU 1 (ETU004352) |
+| Connexion avec mot de passe haché | [x] | 2026-12-07 | ETU 1 (ETU004352) |
+| Déconnexion | [x] | 2026-12-07 | ETU 1 (ETU004352) |
 | Protection des pages selon le rôle | [ ] | … | Les deux |
 | Contrôle des droits sur chaque route | [ ] | … | Les deux |
 
@@ -192,8 +194,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (`KOJA RAZAFITSOTRA Aliah Sakina` — `ETU004352`) | Dépôt Git et `.gitignore` ; tables `users`, `customers`, `audit_logs` ; connexion (`Argon2id`), sessions, CSRF et `AuthMiddleware` (4 rôles) ; pages Clients (liste, détail, ajout, modif, suppression) ; profil et changement de mot de passe ; gestion des comptes/rôles (admin) et journal des actions ; `README.md` et tests de sécurité (403/404). |
-| Membre 2 (`ANDRIAMANGA Sharone` — `ETU004221`) | Structure FlightMVC (`app/config/`, `routes.php`, `services.php`) et pages d'erreur (`403`, `404`, `500`) ; tables `categories`, `products`, `orders`, `order_lines` et index ; pages Catégories et Plats ; pages Commandes avec plusieurs lignes (calcul du total, statuts) ; tableau de bord (3 chiffres + 1 graphique), maquettes et corbeille. |
+| Membre 1 (`Aliah-hub` — `ETU004352`) | Dépôt Git et `.gitignore` ; tables `users`, `customers`, `audit_logs` ; connexion (`Argon2id`), sessions, CSRF et `AuthMiddleware` (4 rôles) ; pages Clients (liste, détail, ajout, modif, suppression) ; profil et changement de mot de passe ; gestion des comptes/rôles (admin) et journal des actions ; `README.md` et tests de sécurité (403/404). |
+| Membre 2 (`sharone-tech` — `ETU004221`) | Structure FlightMVC (`app/config/`, `routes.php`, `services.php`) et pages d'erreur (`403`, `404`, `500`) ; tables `categories`, `products`, `orders`, `order_lines` et index ; pages Catégories et Plats ; pages Commandes avec plusieurs lignes (calcul du total, statuts) ; tableau de bord (3 chiffres + 1 graphique), maquettes et corbeille. |
 
 ---
 
