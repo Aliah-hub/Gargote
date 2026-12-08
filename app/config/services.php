@@ -26,7 +26,7 @@ if (php_sapi_name() !== 'cli' && session_status() === PHP_SESSION_NONE) {
 }
 
 // Configuration Tracy (journaux dans app/log)
-Debugger::enable();
+Debugger::enable(Debugger::Production);
 Debugger::$logDirectory = __DIR__ . $ds . '..' . $ds . 'log';
 Debugger::$strictMode = true;
 if (Debugger::$showBar === true && php_sapi_name() !== 'cli') {
@@ -46,6 +46,20 @@ $app->register('db', $pdoClass, [$dsn, null, null, [
 
 // Activer les clés étrangères SQLite à chaque requête
 $app->db()->exec('PRAGMA foreign_keys = ON;');
+
+$productColumns = $app->db()->query('PRAGMA table_info(products)')->fetchAll();
+if (!in_array('stock_quantity', array_column($productColumns, 'name'), true)) {
+	$app->db()->exec(
+		'ALTER TABLE products ADD COLUMN stock_quantity INTEGER NOT NULL DEFAULT 20 CHECK (stock_quantity >= 0)'
+	);
+	$app->db()->exec('UPDATE products SET stock_quantity = 0 WHERE is_available = 0');
+	$app->db()->exec(
+		'UPDATE products
+		 SET stock_quantity = stock_quantity - COALESCE(
+			(SELECT SUM(quantity) FROM order_lines WHERE order_lines.product_id = products.id), 0
+		 )'
+	);
+}
 
 // Page 404 personnalisée (respecte le code HTTP 404)
 $app->map('notFound', function () use ($app): void {
