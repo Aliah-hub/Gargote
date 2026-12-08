@@ -38,7 +38,7 @@
 ## Étape 1 : Organisation du binôme
 
 - [x] Contexte et nom du projet choisis
-- [ ] Dépôt Git partagé créé, les deux membres y ont accès
+- [ ] Dépôt Git partagé créé, les deux membres y ont accès *(ETU004352)*
 - [x] `.gitignore` en place (au minimum `vendor/`)
 - [x] Règles de travail écrites (branches, messages de commit)
 
@@ -51,9 +51,9 @@
 ## Étape 2 : Environnement
 
 - [x] PHP installé (version : 8.3.6)
-- [ ] Composer installé (version : à installer)
+- [ ] Composer installé (version : à installer) *(ETU004352)*
 - [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [ ] Environnement identique ou comparable chez les deux membres
+- [ ] Environnement identique ou comparable chez les deux membres *(ETU004221)*
 
 **Difficultés rencontrées et solutions trouvées :** `php` (8.3.6), `pdo_sqlite` et `sqlite3` (3.45.1) sont prêts. Mais `composer` n'est pas encore installé sur l'ordinateur. Il faudra l'installer pour ajouter FlightPHP.
 
@@ -128,13 +128,13 @@ Il y a 7 tables dans `MODELE_DONNEES.md` et `gargote.sql` : `users`, `customers`
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | ETU 1 (ETU004352) |
-| Pagination | [ ] | … | ETU 1 (ETU004352) |
-| Détail | [ ] | … | ETU 1 (ETU004352) |
-| Page 404 pour un identifiant inexistant | [ ] | … | ETU 2 (ETU004221) & ETU 1 |
-| Formulaire de création avec validation côté serveur | [ ] | … | ETU 1 (ETU004352) |
-| Modification | [ ] | … | ETU 1 (ETU004352) |
-| Suppression avec confirmation | [ ] | … | ETU 1 (ETU004352) |
+| Liste | [ ] | … | ETU004352 |
+| Pagination | [ ] | … | ETU004352 |
+| Détail | [ ] | … | ETU004352 |
+| Page 404 pour un identifiant inexistant | [ ] | … | ETU004221 |
+| Formulaire de création avec validation côté serveur | [ ] | … | ETU004352 |
+| Modification | [ ] | … | ETU004352 |
+| Suppression avec confirmation | [ ] | … | ETU004352 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -146,11 +146,11 @@ Il y a 7 tables dans `MODELE_DONNEES.md` et `gargote.sql` : `users`, `customers`
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [x] | 2026-12-07 | ETU 1 (ETU004352) |
-| Connexion avec mot de passe haché | [x] | 2026-12-07 | ETU 1 (ETU004352) |
-| Déconnexion | [x] | 2026-12-07 | ETU 1 (ETU004352) |
-| Protection des pages selon le rôle | [ ] | … | Les deux |
-| Contrôle des droits sur chaque route | [ ] | … | Les deux |
+| Inscription | [x] | 2026-12-07 | ETU004352 |
+| Connexion avec mot de passe haché | [x] | 2026-12-07 | ETU004352 |
+| Déconnexion | [x] | 2026-12-07 | ETU004352 |
+| Protection des pages selon le rôle | [ ] | … | ETU004221 |
+| Contrôle des droits sur chaque route | [ ] | … | ETU004221 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
@@ -160,10 +160,10 @@ Il y a 7 tables dans `MODELE_DONNEES.md` et `gargote.sql` : `users`, `customers`
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt *(ETU004221)*
+- [ ] Messages de succès et d'erreur présents *(ETU004352)*
+- [ ] État « liste vide » présent *(ETU004221)*
+- [ ] Indicateur de chargement ou retour après une action *(ETU004352)*
 
 **Décisions de design prises (couleurs, polices, composants) :** …
 
@@ -171,10 +171,10 @@ Il y a 7 tables dans `MODELE_DONNEES.md` et `gargote.sql` : `users`, `customers`
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [ ] Dépôt Git propre, avec un historique de commits lisible *(ETU004221)*
+- [x] `README` expliquant comment installer et lancer le projet *(ETU004352)*
+- [x] Base SQLite créée par script (`gargote.sql`) *(ETU004352)*
+- [ ] Liste des clients affichée depuis la base *(ETU004352)*
 
 **Adresse du dernier commit : …**
 
@@ -194,8 +194,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (`Aliah-hub` — `ETU004352`) | Dépôt Git et `.gitignore` ; tables `users`, `customers`, `audit_logs` ; connexion (`Argon2id`), sessions, CSRF et `AuthMiddleware` (4 rôles) ; pages Clients (liste, détail, ajout, modif, suppression) ; profil et changement de mot de passe ; gestion des comptes/rôles (admin) et journal des actions ; `README.md` et tests de sécurité (403/404). |
-| Membre 2 (`sharone-tech` — `ETU004221`) | Structure FlightMVC (`app/config/`, `routes.php`, `services.php`) et pages d'erreur (`403`, `404`, `500`) ; tables `categories`, `products`, `orders`, `order_lines` et index ; pages Catégories et Plats ; pages Commandes avec plusieurs lignes (calcul du total, statuts) ; tableau de bord (3 chiffres + 1 graphique), maquettes et corbeille. |
+| Membre 1 (`Aliah-hub` — `ETU004352`) | **Fait :** base `gargote.sql` (socle), connexion/inscription/déconnexion (`Argon2id`, CSRF, `AuthMiddleware`). **À faire :** CRUD complet Clients (`Customer.php`, `CustomerController.php`, vues liste/détail/formulaire/suppression logique) ; Profil & changement de mot de passe (`ProfileController.php`) ; Administration des comptes/rôles & journal `AuditLog` (`AdminController.php`) ; tests de sécurité (403/404). |
+| Membre 2 (`sharone-tech` — `ETU004221`) | **Fait :** squelette FlightMVC (`routes.php`, `services.php`, pages 403/404). **À faire :** CRUD Catégories & Produits (`Category.php`, `Product.php`, contrôleurs/vues avec filtres) ; CRUD Commandes multi-lignes (`Order.php`, `OrderLine.php`, `OrderController.php`, contrôle de propriété serveur) ; Tableau de bord (3 KPI + 1 graphique 30 jours) ; Corbeille/restauration ; menu commun (`layouts`) et page 500. |
 
 ---
 

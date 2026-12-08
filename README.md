@@ -9,7 +9,7 @@ On utilise **FlightPHP (FlightMVC)** et une base de données **SQLite**.
 | Rôle | Nom et prénom | Numéro étudiant |
 |---|---|---|
 | Membre 1 | Aliah-hub | ETU004352 |
-| Membre 2 | Sharone-tech | ETU004221 |
+| Membre 2 | sharone-tech | ETU004221 |
 
 ## Ce qu'il faut sur l'ordinateur
 
@@ -47,12 +47,3 @@ On utilise **FlightPHP (FlightMVC)** et une base de données **SQLite**.
 - [CONVENTIONS.md](file:///home/aliah/Documents/GARGOTE/CONVENTIONS.md) : nos règles Git et le partage du travail à deux.
 - [Flightphp-Avancement-20260712.md](file:///home/aliah/Documents/GARGOTE/Flightphp-Avancement-20260712.md) : notre fiche de suivi.
 - [gargote.sql](file:///home/aliah/Documents/GARGOTE/gargote.sql) : le fichier SQL pour créer les tables et les données de test.
-
-## Ce qu'on doit montrer le jour de la démo
-
-1. Créer un compte et se connecter.
-2. Ajouter un client et une commande.
-3. Filtrer et trier une liste.
-4. Essayer une action interdite et voir le refus (page 403).
-5. Supprimer un élément avec confirmation.
-6. Ouvrir le tableau de bord et voir les chiffres.
