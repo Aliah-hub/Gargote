@@ -28,7 +28,7 @@
 | 3 | Premier « Hello » avec Flight | Terminé | 2026-12-07 |
 | 4 | Cahier des charges lu et note de recherche commencée | Terminé | 2026-12-07 |
 | 5 | Modèle de données et base SQLite | Terminé | 2026-12-07 |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
+| 6 | Première entité de bout en bout (clients) | En cours | … |
 | 7 | Authentification et rôles | En cours | … |
 | 8 | Maquettes et retours visuels | À faire | … |
 | 9 | Jalon de fin de séance | À faire | … |
@@ -128,13 +128,13 @@ Il y a 7 tables dans `MODELE_DONNEES.md` et `gargote.sql` : `users`, `customers`
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | ETU004352 |
-| Pagination | [ ] | … | ETU004352 |
-| Détail | [ ] | … | ETU004352 |
+| Liste | [x] | 2026-12-08 | ETU004352 |
+| Pagination | [x] | 2026-12-08 | ETU004352 |
+| Détail | [x] | 2026-12-08 | ETU004352 |
 | Page 404 pour un identifiant inexistant | [ ] | … | ETU004221 |
-| Formulaire de création avec validation côté serveur | [ ] | … | ETU004352 |
-| Modification | [ ] | … | ETU004352 |
-| Suppression avec confirmation | [ ] | … | ETU004352 |
+| Formulaire de création avec validation côté serveur | [x] | 2026-12-08 | ETU004352 |
+| Modification | [x] | 2026-12-08 | ETU004352 |
+| Suppression avec confirmation | [x] | 2026-12-08 | ETU004352 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -161,9 +161,9 @@ Il y a 7 tables dans `MODELE_DONNEES.md` et `gargote.sql` : `users`, `customers`
 ## Étape 8 : Maquettes et retours visuels
 
 - [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt *(ETU004221)*
-- [ ] Messages de succès et d'erreur présents *(ETU004352)*
+- [x] Messages de succès et d'erreur présents *(ETU004352)*
 - [ ] État « liste vide » présent *(ETU004221)*
-- [ ] Indicateur de chargement ou retour après une action *(ETU004352)*
+- [x] Indicateur de chargement ou retour après une action *(ETU004352)*
 
 **Décisions de design prises (couleurs, polices, composants) :** …
 
@@ -174,7 +174,7 @@ Il y a 7 tables dans `MODELE_DONNEES.md` et `gargote.sql` : `users`, `customers`
 - [ ] Dépôt Git propre, avec un historique de commits lisible *(ETU004221)*
 - [x] `README` expliquant comment installer et lancer le projet *(ETU004352)*
 - [x] Base SQLite créée par script (`gargote.sql`) *(ETU004352)*
-- [ ] Liste des clients affichée depuis la base *(ETU004352)*
+- [x] Liste des clients affichée depuis la base *(ETU004352)*
 
 **Adresse du dernier commit : …**
 
