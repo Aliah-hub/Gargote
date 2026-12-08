@@ -17,7 +17,7 @@ $app->path(__DIR__ . $ds . '..' . $ds . '..');
 $app->set('flight.base_url', '/');
 $app->set('flight.case_sensitive', false);
 $app->set('flight.log_errors', true);
-$app->set('flight.handle_errors', false);
+$app->set('flight.handle_errors', true);
 $app->set('flight.views.path', __DIR__ . $ds . '..' . $ds . 'views');
 $app->set('flight.views.extension', '.php');
 $app->set('flight.content_length', false);

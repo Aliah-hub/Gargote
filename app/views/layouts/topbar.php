@@ -2,11 +2,18 @@
 $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 $active = $activeMenu ?? '';
 $role = $userRole ?? 'utilisateur';
+$manager = in_array($role, ['gestionnaire', 'administrateur'], true);
 ?>
 <header class="topbar">
-	<a class="brand" href="/dashboard">Gargote</a>
+	<a class="brand" href="<?= $manager ? '/dashboard' : '/orders' ?>">Gargote</a>
 	<nav class="nav-links" aria-label="Menu principal">
-		<a href="/dashboard" class="<?= $active === 'dashboard' ? 'active' : '' ?>">Accueil</a>
+		<?php if ($manager): ?><a href="/dashboard" class="<?= $active === 'dashboard' ? 'active' : '' ?>">Accueil</a><?php endif; ?>
+		<a href="/products" class="<?= $active === 'products' ? 'active' : '' ?>">Produits</a>
+		<a href="/orders" class="<?= $active === 'orders' ? 'active' : '' ?>">Commandes</a>
+		<?php if ($manager): ?>
+			<a href="/categories" class="<?= $active === 'categories' ? 'active' : '' ?>">Catégories</a>
+			<a href="/trash" class="<?= $active === 'trash' ? 'active' : '' ?>">Corbeille</a>
+		<?php endif; ?>
 		<a href="/clients" class="<?= $active === 'clients' ? 'active' : '' ?>">Clients</a>
 		<a href="/profile" class="<?= $active === 'profile' ? 'active' : '' ?>">Mon profil</a>
 		<?php if ($role === 'administrateur'): ?>

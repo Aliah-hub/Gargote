@@ -55,3 +55,10 @@ $app->map('notFound', function () use ($app): void {
 	]);
 });
 
+$app->map('error', function (\Throwable $error) use ($app): void {
+	$app->response()->status(500);
+	$app->render('errors/500', [
+		'title' => 'Erreur serveur (500)',
+	]);
+});
+
