@@ -131,7 +131,7 @@ Il y a 7 tables dans `MODELE_DONNEES.md` et `gargote.sql` : `users`, `customers`
 | Liste | [x] | 2026-12-08 | ETU004352 |
 | Pagination | [x] | 2026-12-08 | ETU004352 |
 | Détail | [x] | 2026-12-08 | ETU004352 |
-| Page 404 pour un identifiant inexistant | [ ] | … | ETU004221 |
+| Page 404 pour un identifiant inexistant | [x] | 2026-12-08 | ETU004221 |
 | Formulaire de création avec validation côté serveur | [x] | 2026-12-08 | ETU004352 |
 | Modification | [x] | 2026-12-08 | ETU004352 |
 | Suppression avec confirmation | [x] | 2026-12-08 | ETU004352 |
@@ -149,8 +149,8 @@ Il y a 7 tables dans `MODELE_DONNEES.md` et `gargote.sql` : `users`, `customers`
 | Inscription | [x] | 2026-12-07 | ETU004352 |
 | Connexion avec mot de passe haché | [x] | 2026-12-07 | ETU004352 |
 | Déconnexion | [x] | 2026-12-07 | ETU004352 |
-| Protection des pages selon le rôle | [ ] | … | ETU004221 |
-| Contrôle des droits sur chaque route | [ ] | … | ETU004221 |
+| Protection des pages selon le rôle | [x] | 2026-12-08 | ETU004221 |
+| Contrôle des droits sur chaque route | [x] | 2026-12-08 | ETU004221 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
@@ -160,9 +160,9 @@ Il y a 7 tables dans `MODELE_DONNEES.md` et `gargote.sql` : `users`, `customers`
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt *(ETU004221)*
+- [x] Croquis ou maquettes des écrans principaux ajoutés au dépôt *(ETU004221)*
 - [x] Messages de succès et d'erreur présents *(ETU004352)*
-- [ ] État « liste vide » présent *(ETU004221)*
+- [x] État « liste vide » présent *(ETU004221)*
 - [x] Indicateur de chargement ou retour après une action *(ETU004352)*
 
 **Décisions de design prises (couleurs, polices, composants) :** …
@@ -195,7 +195,7 @@ Une ligne par séance de travail.
 | Membre | Principales contributions |
 |---|---|
 | Membre 1 (`Aliah-hub` — `ETU004352`) | **Fait :** base `gargote.sql` (socle), connexion/inscription/déconnexion (`Argon2id`, CSRF, `AuthMiddleware`). **À faire :** CRUD complet Clients (`Customer.php`, `CustomerController.php`, vues liste/détail/formulaire/suppression logique) ; Profil & changement de mot de passe (`ProfileController.php`) ; Administration des comptes/rôles & journal `AuditLog` (`AdminController.php`) ; tests de sécurité (403/404). |
-| Membre 2 (`sharone-tech` — `ETU004221`) | **Fait :** squelette FlightMVC (`routes.php`, `services.php`, pages 403/404). **À faire :** CRUD Catégories & Produits (`Category.php`, `Product.php`, contrôleurs/vues avec filtres) ; CRUD Commandes multi-lignes (`Order.php`, `OrderLine.php`, `OrderController.php`, contrôle de propriété serveur) ; Tableau de bord (3 KPI + 1 graphique 30 jours) ; Corbeille/restauration ; menu commun (`layouts`) et page 500. |
+| Membre 2 (`sharone-tech` — `ETU004221`) | **Fait :** squelette FlightMVC (`routes.php`, `services.php`, pages 403/404) ; CRUD Catégories & Produits avec filtres ; Commandes multi-lignes avec contrôle de propriété serveur ; Tableau de bord (3 KPI + graphique 30 jours) ; Corbeille/restauration ; menu commun (`layouts`) et page 500. **À faire :** maquettes et résolution du conflit Git avant de considérer le dépôt propre. |
 
 ---
 
