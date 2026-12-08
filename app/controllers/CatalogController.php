@@ -44,7 +44,8 @@ class CatalogController
 			'title' => $category === null ? 'Nouvelle catégorie' : 'Modifier la catégorie',
 			'category' => $category,
 			'csrfToken' => Csrf::token(),
-			'error' => Flash::get('error'),
+			'errors' => [],
+			'old' => [],
 			'userRole' => $_SESSION['user_role'] ?? '',
 		]);
 	}
@@ -60,18 +61,32 @@ class CatalogController
 			$this->app->redirect('/categories/new');
 			return;
 		}
-		$name = Validator::clean($data['name'] ?? '');
-		$description = Validator::clean($data['description'] ?? '');
+		$name = is_string($data['name'] ?? null) ? Validator::clean($data['name']) : '';
+		$description = is_string($data['description'] ?? null) ? Validator::clean($data['description']) : '';
 		$sortOrder = filter_var($data['sort_order'] ?? '0', FILTER_VALIDATE_INT);
 		$model = new Category($this->app->db());
 		$categoryId = $id === null ? null : (int) $id;
-		if ($name === '' || $sortOrder === false || $sortOrder < 0 || $model->nameExists($name, $categoryId)) {
-			Flash::set('error', 'Saisissez un nom unique et un ordre positif.');
-			$this->app->redirect($id === null ? '/categories/new' : '/categories/' . $id . '/edit');
+		$category = $categoryId === null ? null : $model->find($categoryId);
+		if ($categoryId !== null && $category === null) {
+			$this->notFound();
 			return;
 		}
-		if ($categoryId !== null && $model->find($categoryId) === null) {
-			$this->notFound();
+		$errors = [];
+		if ($name === '') {
+			$errors['name'] = 'Saisissez le nom de la catégorie.';
+		} elseif ($model->nameExists($name, $categoryId)) {
+			$errors['name'] = 'Ce nom de catégorie est déjà utilisé.';
+		}
+		if ($sortOrder === false || $sortOrder < 0) {
+			$errors['sort_order'] = 'L’ordre doit être un nombre positif ou nul.';
+		}
+		if ($errors !== []) {
+			$this->app->response()->status(422);
+			$this->renderCategoryForm($category, $errors, [
+				'name' => $name,
+				'description' => $description,
+				'sort_order' => is_string($data['sort_order'] ?? null) ? $data['sort_order'] : '',
+			]);
 			return;
 		}
 		$model->save($categoryId, $name, $description, $sortOrder);
@@ -151,7 +166,8 @@ class CatalogController
 			'product' => $product,
 			'categories' => (new Category($this->app->db()))->all(),
 			'csrfToken' => Csrf::token(),
-			'error' => Flash::get('error'),
+			'errors' => [],
+			'old' => [],
 			'userRole' => $_SESSION['user_role'] ?? '',
 		]);
 	}
@@ -167,23 +183,45 @@ class CatalogController
 			$this->app->redirect('/products/new');
 			return;
 		}
-		$name = Validator::clean($data['name'] ?? '');
-		$description = Validator::clean($data['description'] ?? '');
+		$name = is_string($data['name'] ?? null) ? Validator::clean($data['name']) : '';
+		$description = is_string($data['description'] ?? null) ? Validator::clean($data['description']) : '';
 		$categoryId = filter_var($data['category_id'] ?? '', FILTER_VALIDATE_INT);
 		$price = filter_var($data['price_ariary'] ?? '', FILTER_VALIDATE_INT);
+		$stock = filter_var($data['stock_quantity'] ?? '', FILTER_VALIDATE_INT);
 		$model = new Product($this->app->db());
 		$productId = $id === null ? null : (int) $id;
-		$category = $categoryId === false ? null : (new Category($this->app->db()))->find($categoryId);
-		if ($name === '' || $price === false || $price < 0 || $category === null) {
-			Flash::set('error', 'Vérifiez le nom, le prix et la catégorie du produit.');
-			$this->app->redirect($id === null ? '/products/new' : '/products/' . $id . '/edit');
-			return;
-		}
-		if ($productId !== null && $model->find($productId) === null) {
+		$product = $productId === null ? null : $model->find($productId);
+		if ($productId !== null && $product === null) {
 			$this->notFound();
 			return;
 		}
-		$model->save($productId, $categoryId, $name, $description, $price, isset($data['is_available']));
+		$category = $categoryId === false ? null : (new Category($this->app->db()))->find($categoryId);
+		$errors = [];
+		if ($name === '') {
+			$errors['name'] = 'Saisissez le nom du produit.';
+		}
+		if ($price === false || $price < 0) {
+			$errors['price_ariary'] = 'Saisissez un prix entier positif ou nul.';
+		}
+		if ($stock === false || $stock < 0) {
+			$errors['stock_quantity'] = 'Saisissez une quantité en stock positive ou nulle.';
+		}
+		if ($category === null) {
+			$errors['category_id'] = 'Sélectionnez une catégorie valide.';
+		}
+		if ($errors !== []) {
+			$this->app->response()->status(422);
+			$this->renderProductForm($product, $errors, [
+				'name' => $name,
+				'category_id' => is_scalar($data['category_id'] ?? null) ? (string) $data['category_id'] : '',
+				'price_ariary' => is_scalar($data['price_ariary'] ?? null) ? (string) $data['price_ariary'] : '',
+				'stock_quantity' => is_scalar($data['stock_quantity'] ?? null) ? (string) $data['stock_quantity'] : '',
+				'description' => $description,
+				'is_available' => isset($data['is_available']),
+			]);
+			return;
+		}
+		$model->save($productId, $categoryId, $name, $description, $price, $stock, isset($data['is_available']));
 		Flash::set('success', 'Produit enregistré.');
 		$this->app->redirect('/products');
 	}
@@ -216,5 +254,30 @@ class CatalogController
 	{
 		$this->app->response()->status(404);
 		$this->app->render('errors/404', ['title' => 'Page introuvable (404)']);
+	}
+
+	private function renderCategoryForm(?array $category, array $errors, array $old): void
+	{
+		$this->app->render('catalog/category-form', [
+			'title' => $category === null ? 'Nouvelle catégorie' : 'Modifier la catégorie',
+			'category' => $category,
+			'csrfToken' => Csrf::token(),
+			'errors' => $errors,
+			'old' => $old,
+			'userRole' => $_SESSION['user_role'] ?? '',
+		]);
+	}
+
+	private function renderProductForm(?array $product, array $errors, array $old): void
+	{
+		$this->app->render('catalog/product-form', [
+			'title' => $product === null ? 'Nouveau produit' : 'Modifier le produit',
+			'product' => $product,
+			'categories' => (new Category($this->app->db()))->all(),
+			'csrfToken' => Csrf::token(),
+			'errors' => $errors,
+			'old' => $old,
+			'userRole' => $_SESSION['user_role'] ?? '',
+		]);
 	}
 }
