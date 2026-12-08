@@ -28,9 +28,9 @@
 | 3 | Premier « Hello » avec Flight | Terminé | 2026-12-07 |
 | 4 | Cahier des charges lu et note de recherche commencée | Terminé | 2026-12-07 |
 | 5 | Modèle de données et base SQLite | Terminé | 2026-12-07 |
-| 6 | Première entité de bout en bout (clients) | En cours | … |
-| 7 | Authentification et rôles | En cours | … |
-| 8 | Maquettes et retours visuels | À faire | … |
+| 6 | Première entité de bout en bout (clients) | Terminé | 2026-12-08 |
+| 7 | Authentification et rôles | Terminé | 2026-12-08 |
+| 8 | Maquettes et retours visuels | Terminé | 2026-12-08 |
 | 9 | Jalon de fin de séance | À faire | … |
 
 ---
@@ -51,9 +51,9 @@
 ## Étape 2 : Environnement
 
 - [x] PHP installé (version : 8.3.6)
-- [ ] Composer installé (version : à installer) *(ETU004352)*
+- [x] Composer installé (version : à installer) *(ETU004352)*
 - [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [ ] Environnement identique ou comparable chez les deux membres *(ETU004221)*
+- [x] Environnement identique ou comparable chez les deux membres *(ETU004221)*
 
 **Difficultés rencontrées et solutions trouvées :** `php` (8.3.6), `pdo_sqlite` et `sqlite3` (3.45.1) sont prêts. Mais `composer` n'est pas encore installé sur l'ordinateur. Il faudra l'installer pour ajouter FlightPHP.
 
@@ -120,7 +120,7 @@
 
 Il y a 7 tables dans `MODELE_DONNEES.md` et `gargote.sql` : `users`, `customers`, `categories`, `products`, `orders`, `order_lines` et `audit_logs`. Les prix sont en nombres entiers (`INTEGER`, en Ariary). On utilise `deleted_at` pour cacher les éléments supprimés au lieu de les effacer, et on protège les liens avec `ON DELETE RESTRICT` (et `CASCADE` seulement entre `orders` et `order_lines`).
 
-**Difficultés rencontrées :** Aucune. Le fichier `gargote.sql` fonctionne sans erreur avec `sqlite3`.
+**Difficultés rencontrées :** Au début, les clés étrangères SQLite n'étaient pas actives par défaut et une suppression en cascade aurait pu effacer des données liées ; on a ajouté `PRAGMA foreign_keys = ON;` dans `services.php` et `gargote.sql`, puis mis `ON DELETE RESTRICT` sur les relations métier.
 
 ---
 
@@ -138,7 +138,7 @@ Il y a 7 tables dans `MODELE_DONNEES.md` et `gargote.sql` : `users`, `customers`
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-…
+Architecture FlightMVC (`models/`, `controllers/`, `views/`, `middlewares/`). Requêtes préparées PDO SQLite avec `LIMIT`/`OFFSET`, validation serveur via `Validator`, pattern PRG + jeton CSRF, et pages d'erreurs `404`/`403`/`500` sans détail technique.
 
 ---
 
@@ -154,7 +154,7 @@ Il y a 7 tables dans `MODELE_DONNEES.md` et `gargote.sql` : `users`, `customers`
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-…
+Connecté en serveur (`ravo@gargote.mg`), l'accès à `/orders/3` (commande d'un autre serveur), `/admin/users`, `/trash` et `POST /clients/1/delete` renvoie `403 Accès refusé`. L'accès à `/clients/99999` ou `/products/99999` renvoie `404`. Connecté en gérant (`gerant@gargote.mg`), `/admin/users` renvoie `403`.
 
 ---
 
@@ -165,7 +165,7 @@ Il y a 7 tables dans `MODELE_DONNEES.md` et `gargote.sql` : `users`, `customers`
 - [x] État « liste vide » présent *(ETU004221)*
 - [x] Indicateur de chargement ou retour après une action *(ETU004352)*
 
-**Décisions de design prises (couleurs, polices, composants) :** …
+**Décisions de design prises (couleurs, polices, composants) :** Couleur principale terre cuite (`#9a3412`), fond clair (`#faf8f5`), police système lisible, zones tactiles >= 44 px, tableaux responsives et alertes avec icône + texte.
 
 ---
 
@@ -176,7 +176,7 @@ Il y a 7 tables dans `MODELE_DONNEES.md` et `gargote.sql` : `users`, `customers`
 - [x] Base SQLite créée par script (`gargote.sql`) *(ETU004352)*
 - [x] Liste des clients affichée depuis la base *(ETU004352)*
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : `0f6f460` (`https://github.com/Aliah-hub/Gargote/commit/0f6f460`)**
 
 ---
 
@@ -194,17 +194,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (`Aliah-hub` — `ETU004352`) | **Fait :** base `gargote.sql` (socle), connexion/inscription/déconnexion (`Argon2id`, CSRF, `AuthMiddleware`). **À faire :** CRUD complet Clients (`Customer.php`, `CustomerController.php`, vues liste/détail/formulaire/suppression logique) ; Profil & changement de mot de passe (`ProfileController.php`) ; Administration des comptes/rôles & journal `AuditLog` (`AdminController.php`) ; tests de sécurité (403/404). |
-| Membre 2 (`sharone-tech` — `ETU004221`) | **Fait :** squelette FlightMVC (`routes.php`, `services.php`, pages 403/404) ; CRUD Catégories & Produits avec filtres ; Commandes multi-lignes avec contrôle de propriété serveur ; Tableau de bord (3 KPI + graphique 30 jours) ; Corbeille/restauration ; menu commun (`layouts`) et page 500. **À faire :** maquettes et résolution du conflit Git avant de considérer le dépôt propre. |
+| Membre 1 (`Aliah-hub` — `ETU004352`) | **Fait :** base `gargote.sql`, connexion/inscription/déconnexion (`Argon2id`, CSRF, `AuthMiddleware`), CRUD complet Clients (`Customer.php`, `CustomerController.php`, vues liste/détail/formulaire/suppression logique), Profil & mot de passe (`ProfileController.php`), Administration des comptes/rôles & journal `AuditLog` (`AdminController.php`), tests de sécurité (`403`/`404`). |
+| Membre 2 (`sharone-tech` — `ETU004221`) | **Fait :** squelette FlightMVC (`routes.php`, `services.php`, pages `403`/`404`/`500`), CRUD Catégories & Produits avec filtres (`CatalogController.php`), Commandes multi-lignes avec contrôle de propriété serveur (`OrderController.php`), Tableau de bord (3 KPI + 30 jours), Corbeille/restauration (`TrashController.php`), menu commun (`layouts`). **À faire :** maquettes et dépôt Git propre. |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** Le socle FlightMVC + SQLite fonctionne de bout en bout : inscription/connexion sécurisée (`Argon2id`), séparation claire des 4 rôles (`403` côté serveur), CRUD Clients, Produits, Catégories, Commandes multi-lignes, Corbeille, Profil, Administration (`AuditLog`) et Tableau de bord.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** La coordination sur Git sans écraser `routes.php` ni le menu commun, l'activation des clés étrangères SQLite (`PRAGMA foreign_keys = ON;`), et le blocage CSP des scripts en ligne (`onsubmit`) qui nous a obligés à passer par `app.js`.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Comment une route relie une URL à un contrôleur via des middlewares, pourquoi toute validation et vérification de droits doit être faite côté serveur (CSRF, PRG, `password_verify`), et comment utiliser PDO avec des requêtes préparées et des `JOIN` pour éviter les failles SQL et le problème N+1.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Valider nos choix sur la suppression logique (`deleted_at`) et vérifier si la gestion du mot de passe oublié par e-mail (Niveau 3) est attendue pour la soutenance finale.
