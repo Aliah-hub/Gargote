@@ -1,5 +1,6 @@
 <?php
 $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
+$activeMenu = 'dashboard';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -10,22 +11,7 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 	<link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
-	<header class="topbar">
-		<a class="brand" href="/dashboard">Gargote</a>
-		<nav class="nav-links" aria-label="Menu principal">
-			<a href="/dashboard" class="active">Accueil</a>
-			<?php if (in_array($userRole, ['gestionnaire', 'administrateur'], true)): ?>
-				<span>Gestion &amp; Chiffres (à venir)</span>
-			<?php endif; ?>
-			<?php if ($userRole === 'administrateur'): ?>
-				<span>Administration (à venir)</span>
-			<?php endif; ?>
-			<form method="POST" action="/logout">
-				<input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
-				<button type="submit" class="btn btn-secondary">Déconnexion</button>
-			</form>
-		</nav>
-	</header>
+	<?php require __DIR__ . '/../layouts/topbar.php'; ?>
 
 	<main class="container">
 		<?php if (!empty($success)): ?>
@@ -48,12 +34,16 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 				Vous êtes connecté avec le rôle :
 				<span class="badge"><?= $e($userRole) ?></span>
 			</p>
-			<p>
-				La connexion, l'inscription, la déconnexion et la base SQLite fonctionnent.
-				Les prochains modules (Clients, Plats, Commandes, Tableau de bord) seront ajoutés ensuite.
-			</p>
+			<div class="quick-actions">
+				<a href="/clients" class="btn btn-primary btn-auto">Voir les clients</a>
+				<a href="/clients/create" class="btn btn-secondary">Nouveau client</a>
+				<a href="/profile" class="btn btn-secondary">Mon profil</a>
+				<?php if ($userRole === 'administrateur'): ?>
+					<a href="/admin/users" class="btn btn-secondary">Gérer les comptes</a>
+					<a href="/admin/logs" class="btn btn-secondary">Journal des actions</a>
+				<?php endif; ?>
+			</div>
 		</section>
 	</main>
 </body>
 </html>
-

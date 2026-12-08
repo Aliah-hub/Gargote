@@ -1,0 +1,96 @@
+<?php
+$e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
+?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title><?= $e($title ?? 'Mon profil — Gargote') ?></title>
+	<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+	<?php require __DIR__ . '/../layouts/topbar.php'; ?>
+
+	<main class="container">
+		<nav class="breadcrumb" aria-label="Fil d'Ariane">
+			<a href="/dashboard">Accueil</a> &rsaquo; <span>Mon profil</span>
+		</nav>
+
+		<?php if (!empty($success)): ?>
+			<div class="alert alert-success" role="status">
+				<span aria-hidden="true">✓</span>
+				<span><?= $e($success) ?></span>
+			</div>
+		<?php endif; ?>
+
+		<?php if (!empty($error)): ?>
+			<div class="alert alert-error" role="alert">
+				<span aria-hidden="true">⚠</span>
+				<span><?= $e($error) ?></span>
+			</div>
+		<?php endif; ?>
+
+		<section class="card">
+			<h1>Informations personnelles</h1>
+			<p class="subtitle">
+				Votre rôle actuel est <span class="badge"><?= $e((string) $user['role']) ?></span>
+				(seul un administrateur peut modifier les rôles).
+			</p>
+
+			<form method="POST" action="/profile" data-prevent-double-submit="1">
+				<input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
+
+				<div class="form-group">
+					<label for="full_name">Nom complet</label>
+					<input type="text" id="full_name" name="full_name" value="<?= $e($oldFullName) ?>" required minlength="2">
+				</div>
+
+				<div class="form-group">
+					<label for="email">Adresse e-mail</label>
+					<input type="email" id="email" name="email" value="<?= $e($oldEmail) ?>" required>
+				</div>
+
+				<div class="form-group">
+					<label for="current_password_email">Mot de passe actuel (obligatoire seulement si vous changez d'e-mail)</label>
+					<input type="password" id="current_password_email" name="current_password_email" autocomplete="current-password">
+				</div>
+
+				<button type="submit" class="btn btn-primary btn-auto" data-loading-text="Enregistrement...">
+					Mettre à jour le profil
+				</button>
+			</form>
+		</section>
+
+		<section class="card">
+			<h2>Changer mon mot de passe</h2>
+			<p class="subtitle">Pour votre sécurité, vous devez saisir votre mot de passe actuel.</p>
+
+			<form method="POST" action="/profile/password" data-prevent-double-submit="1">
+				<input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
+
+				<div class="form-group">
+					<label for="current_password">Mot de passe actuel *</label>
+					<input type="password" id="current_password" name="current_password" required autocomplete="current-password">
+				</div>
+
+				<div class="form-group">
+					<label for="new_password">Nouveau mot de passe (8 caractères minimum) *</label>
+					<input type="password" id="new_password" name="new_password" required minlength="8" autocomplete="new-password">
+				</div>
+
+				<div class="form-group">
+					<label for="confirm_password">Confirmer le nouveau mot de passe *</label>
+					<input type="password" id="confirm_password" name="confirm_password" required minlength="8" autocomplete="new-password">
+				</div>
+
+				<button type="submit" class="btn btn-primary btn-auto" data-loading-text="Modification...">
+					Changer le mot de passe
+				</button>
+			</form>
+		</section>
+	</main>
+	<script src="/assets/js/app.js"></script>
+</body>
+</html>
+
