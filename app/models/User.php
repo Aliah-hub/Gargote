@@ -15,9 +15,6 @@ class User
 		$this->db = $db;
 	}
 
-	/**
-	 * Recherche un utilisateur actif par son e-mail (inclut password_hash pour la connexion).
-	 */
 	public function findByEmail(string $email): ?array
 	{
 		$stmt = $this->db->prepare(
@@ -32,9 +29,6 @@ class User
 		return $user !== false ? $user : null;
 	}
 
-	/**
-	 * Recherche un utilisateur par ID (sans jamais exposer password_hash).
-	 */
 	public function findById(int $id): ?array
 	{
 		$stmt = $this->db->prepare(
@@ -49,9 +43,6 @@ class User
 		return $user !== false ? $user : null;
 	}
 
-	/**
-	 * Vérifie si un e-mail est déjà utilisé.
-	 */
 	public function emailExists(string $email): bool
 	{
 		$stmt = $this->db->prepare('SELECT 1 FROM users WHERE email = :email LIMIT 1');
@@ -59,9 +50,6 @@ class User
 		return $stmt->fetchColumn() !== false;
 	}
 
-	/**
-	 * Crée un nouvel utilisateur avec mot de passe haché (Argon2id) et rôle par défaut 'utilisateur'.
-	 */
 	public function create(string $fullName, string $email, string $plainPassword): int
 	{
 		$algo = defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_BCRYPT;
@@ -79,6 +67,126 @@ class User
 		]);
 
 		return (int) $this->db->lastInsertId();
+	}
+
+	public function verifyPasswordById(int $id, string $plainPassword): bool
+	{
+		$stmt = $this->db->prepare('SELECT password_hash FROM users WHERE id = :id AND deleted_at IS NULL LIMIT 1');
+		$stmt->execute(['id' => $id]);
+		$hash = $stmt->fetchColumn();
+
+		if ($hash === false) {
+			return false;
+		}
+
+		return password_verify($plainPassword, (string) $hash);
+	}
+
+	public function emailExistsForOther(string $email, int $excludeId): bool
+	{
+		$stmt = $this->db->prepare('SELECT 1 FROM users WHERE email = :email AND id != :id LIMIT 1');
+		$stmt->execute(['email' => $email, 'id' => $excludeId]);
+		return $stmt->fetchColumn() !== false;
+	}
+
+	public function updateProfile(int $id, string $fullName, string $email): bool
+	{
+		$stmt = $this->db->prepare(
+			"UPDATE users
+			 SET full_name = :full_name,
+				 email = :email,
+				 updated_at = datetime('now')
+			 WHERE id = :id AND deleted_at IS NULL"
+		);
+
+		return $stmt->execute([
+			'id' => $id,
+			'full_name' => $fullName,
+			'email' => $email,
+		]);
+	}
+
+	public function updatePassword(int $id, string $newPlainPassword): bool
+	{
+		$algo = defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_BCRYPT;
+		$hash = password_hash($newPlainPassword, $algo);
+
+		$stmt = $this->db->prepare(
+			"UPDATE users
+			 SET password_hash = :password_hash,
+				 updated_at = datetime('now')
+			 WHERE id = :id AND deleted_at IS NULL"
+		);
+
+		return $stmt->execute([
+			'id' => $id,
+			'password_hash' => $hash,
+		]);
+	}
+
+	public function paginate(int $page, int $perPage, string $search = ''): array
+	{
+		$offset = ($page - 1) * $perPage;
+		$where = 'WHERE deleted_at IS NULL';
+		$params = [];
+
+		if ($search !== '') {
+			$where .= ' AND (full_name LIKE :q1 OR email LIKE :q2)';
+			$like = '%' . $search . '%';
+			$params['q1'] = $like;
+			$params['q2'] = $like;
+		}
+
+		$sql = "SELECT id, full_name, email, role, is_active, created_at
+				FROM users
+				{$where}
+				ORDER BY id ASC
+				LIMIT :limit OFFSET :offset";
+
+		$stmt = $this->db->prepare($sql);
+		foreach ($params as $key => $val) {
+			$stmt->bindValue(':' . $key, $val, PDO::PARAM_STR);
+		}
+		$stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+		$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+		$stmt->execute();
+
+		return $stmt->fetchAll();
+	}
+
+	public function countFiltered(string $search = ''): int
+	{
+		$where = 'WHERE deleted_at IS NULL';
+		$params = [];
+
+		if ($search !== '') {
+			$where .= ' AND (full_name LIKE :q1 OR email LIKE :q2)';
+			$like = '%' . $search . '%';
+			$params['q1'] = $like;
+			$params['q2'] = $like;
+		}
+
+		$stmt = $this->db->prepare("SELECT COUNT(*) FROM users {$where}");
+		$stmt->execute($params);
+
+		return (int) $stmt->fetchColumn();
+	}
+
+	public function updateRoleAndStatus(int $id, string $role, int $isActive): bool
+	{
+		$stmt = $this->db->prepare(
+			"UPDATE users
+			 SET role = :role,
+				 is_active = :is_active,
+				 updated_at = datetime('now')
+			 WHERE id = :id AND deleted_at IS NULL"
+		);
+
+		return $stmt->execute([
+			'id' => $id,
+			'role' => $role,
+			'is_active' => $isActive,
+		]);
 	}
 }
 
