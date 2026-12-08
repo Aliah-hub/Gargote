@@ -25,7 +25,11 @@ class DashboardController
 		}
 		$db = $this->app->db();
 		$todayDate = date('Y-m-d');
-		$chartStart = date('Y-m-d', strtotime('-29 days'));
+		$requestPeriod = $this->app->request()->query['period'] ?? '30';
+		$period = is_string($requestPeriod) && in_array($requestPeriod, ['7', '30', '90'], true)
+			? (int) $requestPeriod
+			: 30;
+		$chartStart = date('Y-m-d', strtotime('-' . ($period - 1) . ' days'));
 		$todayQuery = $db->prepare(
 			'SELECT COUNT(*) FROM orders WHERE deleted_at IS NULL AND date(ordered_at) = :today'
 		);
@@ -33,9 +37,10 @@ class DashboardController
 		$today = $todayQuery->fetchColumn();
 		$revenueQuery = $db->prepare(
 			"SELECT COALESCE(SUM(total_ariary), 0) FROM orders
-			 WHERE deleted_at IS NULL AND status = 'payee' AND date(ordered_at) = :today"
+			 WHERE deleted_at IS NULL AND status = 'payee'
+			 AND date(ordered_at) >= :chart_start AND date(ordered_at) <= :chart_end"
 		);
-		$revenueQuery->execute(['today' => $todayDate]);
+		$revenueQuery->execute(['chart_start' => $chartStart, 'chart_end' => $todayDate]);
 		$revenue = $revenueQuery->fetchColumn();
 		$pending = $db->query(
 			"SELECT COUNT(*) FROM orders WHERE deleted_at IS NULL AND status = 'en_attente'"
@@ -54,9 +59,12 @@ class DashboardController
 			$totals[$row['day']] = (int) $row['total'];
 		}
 		$chart = [];
-		for ($offset = 29; $offset >= 0; $offset--) {
+		$maxTotal = max(array_values($totals) ?: [0]);
+		for ($offset = $period - 1; $offset >= 0; $offset--) {
 			$day = date('Y-m-d', strtotime('-' . $offset . ' days'));
-			$chart[] = ['day' => $day, 'total' => $totals[$day] ?? 0];
+			$total = $totals[$day] ?? 0;
+			$level = $maxTotal > 0 ? (int) round($total / $maxTotal * 10) : 0;
+			$chart[] = ['day' => $day, 'total' => $total, 'level' => $level];
 		}
 		$this->app->render('dashboard/index', [
 			'title' => 'Tableau de bord — Gargote',
@@ -69,6 +77,8 @@ class DashboardController
 			'revenueToday' => (int) $revenue,
 			'pendingOrders' => (int) $pending,
 			'chart' => $chart,
+			'period' => $period,
+			'periodRevenue' => (int) $revenue,
 		]);
 	}
 }

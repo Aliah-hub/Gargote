@@ -1,102 +1,45 @@
 <?php
 $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
-$activeMenu = 'dashboard';
-$maxChart = 1;
-foreach ($chart ?? [] as $point) {
-	if ((int) $point['total'] > $maxChart) {
-		$maxChart = (int) $point['total'];
-	}
-}
+$active = 'dashboard';
+include __DIR__ . '/../layouts/header.php';
+$maxTotal = max(array_column($chart, 'total') ?: [0]);
+$labelStep = $period >= 90 ? 14 : ($period >= 30 ? 7 : 1);
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title><?= $e($title ?? 'Tableau de bord — Gargote') ?></title>
-	<link rel="stylesheet" href="/assets/css/style.css">
-</head>
-<body>
-	<?php require __DIR__ . '/../layouts/topbar.php'; ?>
-
-	<main class="container">
-		<?php if (!empty($success)): ?>
-			<div class="alert alert-success" role="status">
-				<span aria-hidden="true">✓</span>
-				<span><?= $e($success) ?></span>
+	<section class="page-heading">
+		<div>
+			<h1>Bonjour, <?= $e($userName) ?></h1>
+			<p>Résumé de l'activité de la gargote.</p>
+		</div>
+		<span class="badge"><?= $e($userRole) ?></span>
+	</section>
+	<section class="kpi-grid" aria-label="Indicateurs">
+		<article class="card kpi-card"><span>Commandes aujourd'hui</span><strong><?= (int) $ordersToday ?></strong></article>
+		<article class="card kpi-card"><span>Chiffre d'affaires — <?= (int) $period ?> jours</span><strong><?= number_format((int) $periodRevenue, 0, ',', ' ') ?> Ar</strong></article>
+		<article class="card kpi-card"><span>Commandes en attente</span><strong><?= (int) $pendingOrders ?></strong></article>
+	</section>
+	<section class="card chart-card">
+		<div class="page-heading">
+			<h2>Chiffre d'affaires payé</h2>
+			<form method="GET" action="/dashboard" class="period-form">
+				<label for="period">Période</label>
+				<select id="period" name="period" data-auto-submit>
+					<option value="7" <?= $period === 7 ? 'selected' : '' ?>>7 jours</option>
+					<option value="30" <?= $period === 30 ? 'selected' : '' ?>>30 jours</option>
+					<option value="90" <?= $period === 90 ? 'selected' : '' ?>>90 jours</option>
+				</select>
+			</form>
+		</div>
+		<?php if ($maxTotal === 0): ?>
+			<p class="empty-state">Aucune commande payée sur cette période.</p>
+		<?php else: ?>
+			<div class="bar-chart bar-chart-<?= (int) $period ?>" role="img" aria-label="Chiffre d'affaires journalier sur <?= (int) $period ?> jours">
+				<?php foreach ($chart as $index => $point): ?>
+					<div class="bar-column" title="<?= $e($point['day']) ?> : <?= number_format((int) $point['total'], 0, ',', ' ') ?> Ar">
+						<div class="bar bar-level-<?= (int) $point['level'] ?>"></div>
+						<?php if ($index % $labelStep === 0 || $index === count($chart) - 1): ?><span><?= $e(substr($point['day'], 5)) ?></span><?php endif; ?>
+					</div>
+				<?php endforeach; ?>
 			</div>
 		<?php endif; ?>
-
-		<?php if (!empty($error)): ?>
-			<div class="alert alert-error" role="alert">
-				<span aria-hidden="true">⚠</span>
-				<span><?= $e($error) ?></span>
-			</div>
-		<?php endif; ?>
-
-		<section class="card">
-			<h1>Tableau de bord — Bonjour, <?= $e($userName) ?></h1>
-			<p class="subtitle">
-				Rôle : <span class="badge"><?= $e($userRole) ?></span>
-			</p>
-
-			<div class="detail-grid">
-				<div class="card">
-					<strong>Commandes du jour</strong>
-					<p class="kpi-value"><?= (int) ($ordersToday ?? 0) ?></p>
-				</div>
-				<div class="card">
-					<strong>Chiffre d'affaires du jour (payé)</strong>
-					<p class="kpi-value"><?= number_format((int) ($revenueToday ?? 0), 0, ',', ' ') ?> Ar</p>
-				</div>
-				<div class="card">
-					<strong>Commandes en attente</strong>
-					<p class="kpi-value"><?= (int) ($pendingOrders ?? 0) ?></p>
-				</div>
-			</div>
-
-			<div class="quick-actions">
-				<a href="/orders/new" class="btn btn-primary btn-auto">Nouvelle commande</a>
-				<a href="/clients" class="btn btn-secondary">Clients</a>
-				<a href="/products" class="btn btn-secondary">Produits</a>
-				<a href="/orders" class="btn btn-secondary">Commandes</a>
-			</div>
-		</section>
-
-		<section class="card">
-			<h2>Chiffre d'affaires sur les 30 derniers jours (commandes payées)</h2>
-			<div class="table-responsive">
-				<table>
-					<thead>
-						<tr>
-							<th>Date</th>
-							<th>Total (Ariary)</th>
-						</tr>
-					</thead>
-					<tbody>
-						<?php
-						$hasRevenue = false;
-						foreach ($chart ?? [] as $point):
-							if ((int) $point['total'] > 0):
-								$hasRevenue = true;
-						?>
-								<tr>
-									<td><?= $e((string) $point['day']) ?></td>
-									<td><?= number_format((int) $point['total'], 0, ',', ' ') ?> Ar</td>
-								</tr>
-						<?php
-							endif;
-						endforeach;
-						if (!$hasRevenue):
-						?>
-							<tr>
-								<td colspan="2">Aucune commande payée sur les 30 derniers jours.</td>
-							</tr>
-						<?php endif; ?>
-					</tbody>
-				</table>
-			</div>
-		</section>
-	</main>
-</body>
-</html>
+	</section>
+<?php include __DIR__ . '/../layouts/footer.php'; ?>
