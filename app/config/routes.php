@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 use app\controllers\AdminController;
 use app\controllers\AuthController;
-use app\controllers\CustomerController;
 use app\controllers\CatalogController;
 use app\controllers\CustomerController;
 use app\controllers\DashboardController;
-use app\controllers\ProfileController;
 use app\controllers\OrderController;
 use app\controllers\ProfileController;
 use app\controllers\TrashController;
