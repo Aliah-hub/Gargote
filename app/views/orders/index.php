@@ -9,9 +9,14 @@ $statuses = ['en_attente' => 'En attente', 'en_preparation' => 'En préparation'
 		<div><h1>Commandes</h1><p><?= $canManage ? 'Toutes les commandes' : 'Vos commandes' ?></p></div>
 		<a class="btn btn-primary btn-fit" href="/orders/new">Nouvelle commande</a>
 	</section>
-	<form class="filter-form" method="GET" action="/orders">
-		<div class="form-group"><label for="q">Recherche</label><input id="q" name="q" type="search" value="<?= $e($search) ?>" placeholder="Numéro ou client"></div>
+	<form class="filter-form" method="GET" action="/orders" data-search-debounce>
+		<div class="form-group"><label for="q">Recherche</label><input id="q" name="q" type="search" data-search-input value="<?= $e($search) ?>" placeholder="Numéro ou client"></div>
 		<div class="form-group"><label for="status">Statut</label><select id="status" name="status"><option value="">Tous</option><?php foreach ($statuses as $key => $label): ?><option value="<?= $e($key) ?>" <?= $status === $key ? 'selected' : '' ?>><?= $e($label) ?></option><?php endforeach; ?></select></div>
+		<div class="form-group"><label for="date_from">Du</label><input id="date_from" name="date_from" type="date" value="<?= $e($dateFrom) ?>"></div>
+		<div class="form-group"><label for="date_to">Au</label><input id="date_to" name="date_to" type="date" value="<?= $e($dateTo) ?>"></div>
+		<div class="form-group"><label for="category">Catégorie</label><select id="category" name="category"><option value="">Toutes</option><?php foreach ($categories as $category): ?><option value="<?= (int) $category['id'] ?>" <?= (int) $categoryId === (int) $category['id'] ? 'selected' : '' ?>><?= $e($category['name']) ?></option><?php endforeach; ?></select></div>
+		<div class="form-group"><label for="sort">Trier par</label><select id="sort" name="sort"><?php foreach (['ordered_at' => 'Date', 'order_number' => 'Numéro', 'customer_name' => 'Client', 'status' => 'Statut', 'total_ariary' => 'Total'] as $key => $label): ?><option value="<?= $e($key) ?>" <?= $sort === $key ? 'selected' : '' ?>><?= $e($label) ?></option><?php endforeach; ?></select></div>
+		<div class="form-group"><label for="dir">Ordre</label><select id="dir" name="dir"><option value="DESC" <?= $direction === 'DESC' ? 'selected' : '' ?>>Décroissant</option><option value="ASC" <?= $direction === 'ASC' ? 'selected' : '' ?>>Croissant</option></select></div>
 		<button class="btn btn-secondary" type="submit">Filtrer</button>
 	</form>
 	<?php if ($orders === []): ?>

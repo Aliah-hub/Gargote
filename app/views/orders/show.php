@@ -26,6 +26,18 @@ $statuses = ['en_attente' => 'En attente', 'en_preparation' => 'En préparation'
 		</table></div>
 		<div class="actions page-actions">
 			<?php if ($canEdit): ?><a class="btn btn-secondary" href="/orders/<?= (int) $order['id'] ?>/edit">Modifier</a><?php endif; ?>
+			<?php if ($canManage && !in_array($order['status'], ['payee', 'annulee'], true)): ?>
+				<form method="POST" action="/orders/<?= (int) $order['id'] ?>/status" class="status-form">
+					<input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
+					<label for="next_status">Changer le statut</label>
+					<select id="next_status" name="status" required>
+						<?php if ($order['status'] === 'en_attente'): ?><option value="en_preparation">Valider / préparer</option><?php endif; ?>
+						<?php if ($order['status'] === 'en_preparation'): ?><option value="servie">Marquer comme servie</option><?php endif; ?>
+						<?php if ($order['status'] === 'servie'): ?><option value="payee">Marquer comme payée</option><?php endif; ?>
+					</select>
+					<button class="btn btn-secondary" type="submit">Mettre à jour</button>
+				</form>
+			<?php endif; ?>
 			<?php if ($canManage && $order['status'] !== 'annulee' && $order['status'] !== 'payee'): ?>
 				<form method="POST" action="/orders/<?= (int) $order['id'] ?>/cancel" onsubmit="return confirm('Annuler cette commande ?')">
 					<input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
