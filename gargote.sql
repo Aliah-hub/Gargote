@@ -70,6 +70,7 @@ CREATE TABLE products (
     name TEXT NOT NULL,
     description TEXT NULL,
     price_ariary INTEGER NOT NULL CHECK (price_ariary >= 0),
+    stock_quantity INTEGER NOT NULL DEFAULT 0 CHECK (stock_quantity >= 0),
     is_available INTEGER NOT NULL DEFAULT 1 CHECK (is_available IN (0, 1)),
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -193,6 +194,8 @@ INSERT INTO products (id, category_id, name, description, price_ariary, is_avail
 (11, 5, 'Salade de fruits tropicaux', 'Mangue, ananas, papaye et menthe fraîche', 4000, 1),
 (12, 5, 'Mofo akondro (portion de 3)', 'Beignets de banane chauds', 2500, 0);
 
+UPDATE products SET stock_quantity = CASE WHEN is_available = 1 THEN 20 ELSE 0 END;
+
 INSERT INTO orders (id, order_number, customer_id, user_id, status, table_label, total_ariary, notes, ordered_at) VALUES
 (1, 'CMD-2026-0001', 1, 3, 'payee', 'Table 2', 20000, 'Bien chaud', datetime('now', '-2 days')),
 (2, 'CMD-2026-0002', 2, 3, 'payee', 'Table 4', 15500, 'Sans piment sur la table', datetime('now', '-1 day')),
@@ -215,6 +218,12 @@ INSERT INTO order_lines (order_id, product_id, quantity, unit_price_ariary, line
 -- CMD-2026-0005 (14 000 Ar)
 (5, 5, 1, 11000, 11000),
 (5, 10, 1, 3000, 3000);
+
+UPDATE products
+SET stock_quantity = stock_quantity - COALESCE(
+    (SELECT SUM(quantity) FROM order_lines WHERE order_lines.product_id = products.id),
+    0
+);
 
 INSERT INTO audit_logs (user_id, action, entity_type, entity_id, details, ip_address) VALUES
 (1, 'SEED_INIT', 'system', NULL, 'Initialisation du jeu de données de démonstration', '127.0.0.1'),
