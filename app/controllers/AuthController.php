@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace app\controllers;
 
+use app\models\AuditLog;
 use app\models\User;
 use app\utils\Csrf;
 use app\utils\Flash;
@@ -19,9 +20,6 @@ class AuthController
 		$this->app = $app;
 	}
 
-	/**
-	 * Page d'accueil : redirige vers le tableau de bord ou la connexion.
-	 */
 	public function home(): void
 	{
 		if (!empty($_SESSION['user_id'])) {
@@ -32,9 +30,6 @@ class AuthController
 		$this->app->redirect('/login');
 	}
 
-	/**
-	 * Affiche le formulaire de connexion.
-	 */
 	public function showLogin(): void
 	{
 		if (!empty($_SESSION['user_id'])) {
@@ -52,9 +47,6 @@ class AuthController
 		Flash::clearOld();
 	}
 
-	/**
-	 * Traite la connexion (POST /login).
-	 */
 	public function login(): void
 	{
 		$request = $this->app->request();
@@ -86,19 +78,24 @@ class AuthController
 			return;
 		}
 
-		// Régénère l'identifiant de session pour éviter la fixation de session
 		session_regenerate_id(true);
 		$_SESSION['user_id'] = (int) $user['id'];
 		$_SESSION['user_name'] = $user['full_name'];
 		$_SESSION['user_role'] = $user['role'];
 
+		(new AuditLog($this->app->db()))->log(
+			(int) $user['id'],
+			'LOGIN_SUCCESS',
+			'user',
+			(int) $user['id'],
+			'Connexion réussie',
+			$_SERVER['REMOTE_ADDR'] ?? null
+		);
+
 		Flash::set('success', 'Bienvenue, ' . $user['full_name'] . ' !');
 		$this->app->redirect('/dashboard');
 	}
 
-	/**
-	 * Affiche le formulaire d'inscription.
-	 */
 	public function showRegister(): void
 	{
 		if (!empty($_SESSION['user_id'])) {
@@ -116,9 +113,6 @@ class AuthController
 		Flash::clearOld();
 	}
 
-	/**
-	 * Traite l'inscription (POST /register).
-	 */
 	public function register(): void
 	{
 		$request = $this->app->request();
@@ -171,15 +165,20 @@ class AuthController
 			return;
 		}
 
-		$userModel->create($fullName, $email, $password);
+		$newUserId = $userModel->create($fullName, $email, $password);
+		(new AuditLog($this->app->db()))->log(
+			$newUserId,
+			'USER_REGISTER',
+			'user',
+			$newUserId,
+			'Inscription compte : ' . $email,
+			$_SERVER['REMOTE_ADDR'] ?? null
+		);
 		Flash::clearOld();
 		Flash::set('success', 'Compte créé avec succès ! Vous pouvez maintenant vous connecter.');
 		$this->app->redirect('/login');
 	}
 
-	/**
-	 * Déconnecte l'utilisateur proprement (POST /logout).
-	 */
 	public function logout(): void
 	{
 		$request = $this->app->request();
@@ -189,6 +188,16 @@ class AuthController
 			$this->app->redirect('/dashboard');
 			return;
 		}
+
+		$userId = isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : null;
+		(new AuditLog($this->app->db()))->log(
+			$userId,
+			'LOGOUT',
+			'user',
+			$userId,
+			'Déconnexion',
+			$_SERVER['REMOTE_ADDR'] ?? null
+		);
 
 		$_SESSION = [];
 		if (ini_get('session.use_cookies')) {
