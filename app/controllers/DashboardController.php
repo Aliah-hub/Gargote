@@ -17,9 +17,6 @@ class DashboardController
 		$this->app = $app;
 	}
 
-	/**
-	 * Affiche le premier écran après connexion.
-	 */
 	public function index(): void
 	{
 		$this->app->render('dashboard/index', [

@@ -16,9 +16,6 @@ class AuthMiddleware
 		$this->app = $app;
 	}
 
-	/**
-	 * Bloque l'accès si l'utilisateur n'est pas connecté.
-	 */
 	public function before(array $params): bool
 	{
 		if (empty($_SESSION['user_id'])) {
@@ -30,9 +27,6 @@ class AuthMiddleware
 		return true;
 	}
 
-	/**
-	 * Vérifie que l'utilisateur connecté possède l'un des rôles autorisés (403 sinon).
-	 */
 	public static function requireRole(Engine $app, array $allowedRoles): bool
 	{
 		$role = $_SESSION['user_role'] ?? '';
