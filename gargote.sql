@@ -197,11 +197,14 @@ INSERT INTO products (id, category_id, name, description, price_ariary, is_avail
 UPDATE products SET stock_quantity = CASE WHEN is_available = 1 THEN 20 ELSE 0 END;
 
 INSERT INTO orders (id, order_number, customer_id, user_id, status, table_label, total_ariary, notes, ordered_at) VALUES
-(1, 'CMD-2026-0001', 1, 3, 'payee', 'Table 2', 20000, 'Bien chaud', datetime('now', '-2 days')),
-(2, 'CMD-2026-0002', 2, 3, 'payee', 'Table 4', 15500, 'Sans piment sur la table', datetime('now', '-1 day')),
-(3, 'CMD-2026-0003', 3, 4, 'servie', 'À emporter', 18000, NULL, datetime('now', '-3 hours')),
-(4, 'CMD-2026-0004', 4, 3, 'en_preparation', 'Table 1', 13000, NULL, datetime('now', '-25 minutes')),
-(5, 'CMD-2026-0005', 5, 4, 'en_attente', 'Table 5', 14000, 'Attention allergie arachides', datetime('now', '-5 minutes'));
+(1, 'CMD-2026-0001', 1, 3, 'payee', 'Table 2', 20000, 'Bien chaud', datetime('now', '+3 hours', '-2 days')),
+(2, 'CMD-2026-0002', 2, 3, 'payee', 'Table 4', 15500, 'Sans piment sur la table', datetime('now', '+3 hours', '-1 day')),
+(3, 'CMD-2026-0003', 3, 4, 'servie', 'À emporter', 18000, NULL, datetime('now', '+3 hours', '-3 hours')),
+(4, 'CMD-2026-0004', 4, 3, 'en_preparation', 'Table 1', 13000, NULL, datetime('now', '+3 hours', '-25 minutes')),
+(5, 'CMD-2026-0005', 5, 4, 'en_attente', 'Table 5', 14000, 'Attention allergie arachides', datetime('now', '+3 hours', '-5 minutes')),
+(6, 'CMD-2026-0006', 1, 3, 'payee', 'Table 3', 21500, 'Service midi', datetime('now', '+3 hours')),
+(7, 'CMD-2026-0007', 2, 4, 'payee', 'Table 6', 20500, NULL, datetime('now', '+3 hours')),
+(8, 'CMD-2026-0008', 4, 3, 'en_attente', 'À emporter', 12000, 'Sans oignon', datetime('now', '+3 hours'));
 
 INSERT INTO order_lines (order_id, product_id, quantity, unit_price_ariary, line_total_ariary) VALUES
 -- CMD-2026-0001 (20 000 Ar)
@@ -217,7 +220,16 @@ INSERT INTO order_lines (order_id, product_id, quantity, unit_price_ariary, line
 (4, 10, 1, 3000, 3000),
 -- CMD-2026-0005 (14 000 Ar)
 (5, 5, 1, 11000, 11000),
-(5, 10, 1, 3000, 3000);
+(5, 10, 1, 3000, 3000),
+-- CMD-2026-0006 (21 500 Ar)
+(6, 4, 2, 9000, 18000),
+(6, 9, 1, 3500, 3500),
+-- CMD-2026-0007 (19 500 Ar)
+(7, 2, 1, 12000, 12000),
+(7, 7, 1, 8500, 8500),
+-- CMD-2026-0008 (12 000 Ar)
+(8, 1, 1, 8000, 8000),
+(8, 11, 1, 4000, 4000);
 
 UPDATE products
 SET stock_quantity = stock_quantity - COALESCE(

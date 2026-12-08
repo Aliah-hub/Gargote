@@ -2,21 +2,47 @@
 $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 $active = 'dashboard';
 include __DIR__ . '/../layouts/header.php';
+$period = (int) ($period ?? 30);
+$chart = $chart ?? [];
 $maxTotal = max(array_column($chart, 'total') ?: [0]);
 $labelStep = $period >= 90 ? 14 : ($period >= 30 ? 7 : 1);
+$displayRevenue = (int) ($periodRevenue ?? $revenueToday ?? 0);
 ?>
-	<section class="page-heading">
+	<!-- Section Hero (style gargote3.jpg) -->
+	<section class="hero-sage">
 		<div>
-			<h1>Bonjour, <?= $e($userName) ?></h1>
-			<p>Résumé de l'activité de la gargote.</p>
+			<h1>Partagez la fraîcheur de notre Gargote</h1>
+			<p class="subtitle">
+				Bonjour <strong><?= $e($userName) ?></strong> (<span class="badge"><?= $e($userRole) ?></span>).
+				Suivez vos commandes du jour, votre carte et vos clients en un coup d'œil.
+			</p>
+			<div class="quick-actions">
+				<a href="/orders/new" class="btn btn-primary btn-auto">Nouvelle commande</a>
+				<a href="/products" class="btn btn-secondary">Voir la carte</a>
+			</div>
 		</div>
-		<span class="badge"><?= $e($userRole) ?></span>
+		<div class="hero-plate">
+			<img class="dish-circle" src="/assets/images/hero-dish.jpg" alt="Plat du jour de la gargote">
+		</div>
 	</section>
+
+	<!-- 3 Indicateurs clés -->
 	<section class="kpi-grid" aria-label="Indicateurs">
-		<article class="card kpi-card"><span>Commandes aujourd'hui</span><strong><?= (int) $ordersToday ?></strong></article>
-		<article class="card kpi-card"><span>Chiffre d'affaires — <?= (int) $period ?> jours</span><strong><?= number_format((int) $periodRevenue, 0, ',', ' ') ?> Ar</strong></article>
-		<article class="card kpi-card"><span>Commandes en attente</span><strong><?= (int) $pendingOrders ?></strong></article>
+		<article class="card kpi-card">
+			<span>Commandes aujourd'hui</span>
+			<strong><?= (int) ($ordersToday ?? 0) ?></strong>
+		</article>
+		<article class="card kpi-card">
+			<span>Chiffre d'affaires — <?= $period ?> jours</span>
+			<strong><?= number_format($displayRevenue, 0, ',', ' ') ?> Ar</strong>
+		</article>
+		<article class="card kpi-card">
+			<span>Commandes en attente</span>
+			<strong><?= (int) ($pendingOrders ?? 0) ?></strong>
+		</article>
 	</section>
+
+	<!-- Graphique Chiffre d'affaires avec sélecteur de période -->
 	<section class="card chart-card">
 		<div class="page-heading">
 			<h2>Chiffre d'affaires payé</h2>
@@ -32,14 +58,54 @@ $labelStep = $period >= 90 ? 14 : ($period >= 30 ? 7 : 1);
 		<?php if ($maxTotal === 0): ?>
 			<p class="empty-state">Aucune commande payée sur cette période.</p>
 		<?php else: ?>
-			<div class="bar-chart bar-chart-<?= (int) $period ?>" role="img" aria-label="Chiffre d'affaires journalier sur <?= (int) $period ?> jours">
+			<div class="bar-chart bar-chart-<?= $period ?>" role="img" aria-label="Chiffre d'affaires journalier sur <?= $period ?> jours">
 				<?php foreach ($chart as $index => $point): ?>
-					<div class="bar-column" title="<?= $e($point['day']) ?> : <?= number_format((int) $point['total'], 0, ',', ' ') ?> Ar">
-						<div class="bar bar-level-<?= (int) $point['level'] ?>"></div>
-						<?php if ($index % $labelStep === 0 || $index === count($chart) - 1): ?><span><?= $e(substr($point['day'], 5)) ?></span><?php endif; ?>
+					<div class="bar-column" title="<?= $e((string) $point['day']) ?> : <?= number_format((int) $point['total'], 0, ',', ' ') ?> Ar">
+						<div class="bar bar-level-<?= (int) ($point['level'] ?? 0) ?>"></div>
+						<?php if ($index % $labelStep === 0 || $index === count($chart) - 1): ?>
+							<span><?= $e(substr((string) $point['day'], 5)) ?></span>
+						<?php endif; ?>
 					</div>
 				<?php endforeach; ?>
 			</div>
 		<?php endif; ?>
+	</section>
+
+	<!-- Section mise en avant (style milieu gargote3.jpg) -->
+	<section class="featured-banner">
+		<img class="dish-circle-sm" src="/assets/images/dish-noodles.jpg" alt="Minesao akoho">
+		<div>
+			<span class="badge">Plat du moment</span>
+			<h2>Minesao akoho &amp; Assiettes fraîcheur</h2>
+			<p class="subtitle">Préparés à la commande avec des produits frais du marché.</p>
+			<a href="/products" class="btn btn-primary btn-auto">Gérer les produits</a>
+		</div>
+		<img class="dish-circle-sm" src="/assets/images/dish-salad.jpg" alt="Assiette fraîcheur">
+	</section>
+
+	<!-- Grille 3 cartes (style Team's Choice gargote3.jpg) -->
+	<h2 class="section-title">Nos incontournables à la carte</h2>
+	<section class="dish-grid">
+		<article class="dish-card">
+			<img class="dish-circle-sm" src="/assets/images/dish-grill.jpg" alt="Masikita omby">
+			<h3>Masikita omby</h3>
+			<p class="subtitle">Brochettes de zébu grillées et riz blanc</p>
+			<p class="dish-price">9 000 Ar</p>
+			<a href="/orders/new" class="btn btn-secondary btn-sm">Commander</a>
+		</article>
+		<article class="dish-card">
+			<img class="dish-circle-sm" src="/assets/images/dish-soup.jpg" alt="Soupe spéciale">
+			<h3>Soupe spéciale</h3>
+			<p class="subtitle">Bouillon chaud, boulettes et ciboulette</p>
+			<p class="dish-price">8 500 Ar</p>
+			<a href="/orders/new" class="btn btn-secondary btn-sm">Commander</a>
+		</article>
+		<article class="dish-card">
+			<img class="dish-circle-sm" src="/assets/images/dish-drink.jpg" alt="Jus naturel">
+			<h3>Jus de corossol</h3>
+			<p class="subtitle">Jus frais pressé sans sucre ajouté</p>
+			<p class="dish-price">3 500 Ar</p>
+			<a href="/orders/new" class="btn btn-secondary btn-sm">Commander</a>
+		</article>
 	</section>
 <?php include __DIR__ . '/../layouts/footer.php'; ?>

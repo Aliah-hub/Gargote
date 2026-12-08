@@ -11,70 +11,71 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 </head>
 <body>
 	<main class="auth-wrapper">
-		<section class="card">
-			<h1>Gargote — Connexion</h1>
-			<p class="subtitle">Connectez-vous pour accéder à votre espace de travail.</p>
+		<div class="auth-grid">
+			<section class="auth-hero">
+				<img src="/assets/images/hero-dish.jpg" alt="Plat frais de la gargote">
+				<h1>Gargote Fraîcheur</h1>
+				<p class="subtitle">Cuisine maison du jour, gestion simple des clients et des commandes.</p>
+			</section>
 
-			<?php if (!empty($success)): ?>
-				<div class="alert alert-success" role="status">
-					<span aria-hidden="true">✓</span>
-					<span><?= $e($success) ?></span>
-				</div>
-			<?php endif; ?>
+			<section class="auth-panel">
+				<h1>Connexion</h1>
+				<p class="subtitle">Connectez-vous pour accéder à votre espace.</p>
 
-			<?php if (!empty($error)): ?>
-				<div class="alert alert-error" role="alert">
-					<span aria-hidden="true">⚠</span>
-					<span><?= $e($error) ?></span>
-				</div>
-			<?php endif; ?>
+				<?php if (!empty($success)): ?>
+					<div class="alert alert-success" role="status">
+						<span aria-hidden="true">✓</span>
+						<span><?= $e($success) ?></span>
+					</div>
+				<?php endif; ?>
 
-			<form method="POST" action="/login" data-prevent-double-submit="1">
-				<input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
+				<?php if (!empty($error)): ?>
+					<div class="alert alert-error" role="alert">
+						<span aria-hidden="true">⚠</span>
+						<span><?= $e($error) ?></span>
+					</div>
+				<?php endif; ?>
 
-				<div class="form-group">
-					<label for="email">Adresse e-mail</label>
-					<input
-						type="email"
-						id="email"
-						name="email"
-						value="<?= $e($oldEmail ?? '') ?>"
-						required
-						autocomplete="email"
-						placeholder="ex: ravo@gargote.mg"
-					>
-				</div>
+				<form method="POST" action="/login" data-prevent-double-submit="1">
+					<input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
 
-				<div class="form-group">
-					<label for="password">Mot de passe</label>
-					<input
-						type="password"
-						id="password"
-						name="password"
-						required
-						autocomplete="current-password"
-						placeholder="Votre mot de passe"
-					>
-				</div>
+					<div class="form-group">
+						<label for="email">Adresse e-mail</label>
+						<input
+							type="email"
+							id="email"
+							name="email"
+							value="<?= $e($oldEmail ?? '') ?>"
+							required
+							autocomplete="email"
+							placeholder="ex: ravo@gargote.mg"
+						>
+					</div>
 
-				<button type="submit" class="btn btn-primary" data-loading-text="Connexion...">
-					Se connecter
-				</button>
-			</form>
+					<div class="form-group">
+						<label for="password">Mot de passe</label>
+						<input
+							type="password"
+							id="password"
+							name="password"
+							required
+							autocomplete="current-password"
+							placeholder="Votre mot de passe"
+						>
+					</div>
 
-			<p class="auth-footer">
-				Pas encore de compte ? <a href="/register">Créer un compte</a>
-			</p>
+					<button type="submit" class="btn btn-primary" data-loading-text="Connexion...">
+						Se connecter
+					</button>
+				</form>
 
-			<div class="demo-box">
-				<strong>Comptes de test</strong> (mot de passe : <code>Gargote2026!</code>)<br>
-				Admin : <code>admin@gargote.mg</code><br>
-				Gérant : <code>gerant@gargote.mg</code><br>
-				Serveur : <code>ravo@gargote.mg</code>
-			</div>
-		</section>
+				<p class="auth-footer">
+					Pas encore de compte ? <a href="/register">Créer un compte</a>
+				</p>
+			</section>
+		</div>
 	</main>
+	<footer class="site-footer">Gargote — Cuisine fraîche &amp; gestion de restaurant</footer>
 	<script src="/assets/js/app.js"></script>
 </body>
 </html>
-

@@ -168,5 +168,34 @@ class Customer
 
 		return $stmt->execute(['id' => $id]);
 	}
+
+	/**
+	 * Liste des clients dans la corbeille.
+	 */
+	public function trash(): array
+	{
+		return $this->db->query(
+			'SELECT id, full_name AS name, deleted_at
+			 FROM customers
+			 WHERE deleted_at IS NOT NULL
+			 ORDER BY deleted_at DESC'
+		)->fetchAll();
+	}
+
+	/**
+	 * Restaure un client depuis la corbeille.
+	 */
+	public function restore(int $id): bool
+	{
+		$stmt = $this->db->prepare(
+			"UPDATE customers
+			 SET deleted_at = NULL,
+				 updated_at = datetime('now')
+			 WHERE id = :id AND deleted_at IS NOT NULL"
+		);
+		$stmt->execute(['id' => $id]);
+
+		return $stmt->rowCount() > 0;
+	}
 }
 

@@ -40,9 +40,9 @@
 | 2 | Commandes et lignes de commande | En cours | … |
 | 3 | Tri, recherche et filtres | En cours | … |
 | 4 | Formulaires complets | En cours | … |
-| 5 | Suppression logique et suppression définitive | En cours | … |
+| 5 | Suppression logique et suppression définitive | Terminé | 2026-12-08 |
 | 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | En cours | … |
+| 7 | Profil et paramètres | Terminé | 2026-12-08 |
 | 8 | Navigation et retours à l'utilisateur | En cours | … |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
@@ -100,9 +100,11 @@
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-…
+1. Le formulaire `GET /clients` envoie les paramètres (`q`, `sort`, `dir`, `page`) dans l'URL vers `CustomerController::index()`.
+2. Le contrôleur nettoie `q` (`Validator::clean`), valide `page` (`filter_var`) et transmet les paramètres à `Customer::paginate()`.
+3. Le modèle vérifie `sort` et `dir` sur une liste blanche, prépare une requête SQLite `WHERE deleted_at IS NULL AND ... ORDER BY ... LIMIT :limit OFFSET :offset` et exécute via PDO.
 
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** `100 005` clients en base SQLite (recherche + tri + pagination côté serveur sur 10 lignes) : `77,99 ms` constatés.
 
 ---
 
@@ -128,7 +130,7 @@
 - [x] Champ `deleted_at` présent sur les entités concernées *(ETU004352)*
 - [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne *(ETU004352)*
 - [x] Les listes et les recherches ignorent les lignes supprimées *(ETU004352)*
-- [ ] Suppression définitive réservée à l'administrateur *(ETU004352)*
+- [x] Suppression définitive réservée à l'administrateur *(ETU004352)* (`TrashController::forceDelete()`, refus `403` pour gérant/serveur)
 - [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée *(ETU004352)*
 
 **Règle choisie pour les données liées et justification :**
@@ -163,9 +165,9 @@
 - [x] Modification du nom et de l'e-mail *(ETU004352)*
 - [x] Changement de mot de passe avec saisie de l'ancien *(ETU004352)*
 - [x] Aucun champ « rôle » accepté dans une requête de profil *(ETU004352)*
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil *(ETU004352)*
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil *(ETU004352)*
 
-**Résultat du test :** …
+**Résultat du test :** Connecté en serveur (`ravo@gargote.mg`), un `POST /profile` avec le paramètre injecté `role=administrateur` met à jour uniquement le nom et l'e-mail (`updateProfile()` ne touche jamais à la colonne `role`). Vérification en base SQLite : le rôle reste bien `utilisateur`.
 
 ---
 
@@ -179,7 +181,7 @@
 - [ ] Aucune trace technique affichée à l'utilisateur *(ETU004221)*
 - [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur *(ETU004352)*
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** `/clients?q=Rakoto&sort=full_name&dir=ASC&page=1` (les paramètres restent dans l'URL au rafraîchissement), `/clients/1` et `/profile` (après POST + PRG, le rafraîchissement ne renvoie pas le formulaire).
 
 ---
 
@@ -187,7 +189,7 @@
 
 - [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages) *(ETU004221)*
 - [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes) *(ETU004221)*
-- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …) *(ETU004352)*
+- [x] Contraste du texte vérifié avec un outil (valeur mesurée : `14,7:1` pour `#1f2937` sur `#ffffff` et `7,2:1` pour `#ffffff` sur `#9a3412`, au-dessus du seuil WCAG 4,5:1) *(ETU004352)*
 - [ ] Affichage correct sur téléphone *(ETU004221)*
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme *(ETU004221)*
 
@@ -208,13 +210,13 @@
 **Scénario de démonstration réalisé sans erreur :**
 
 - [x] S'inscrire, puis se connecter *(ETU004352)*
-- [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger *(ETU004352)*
+- [x] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger *(ETU004352)*
 - [ ] Créer une commande de deux lignes pour ce client *(ETU004221)*
 - [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles *(ETU004221)*
 - [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair *(ETU004352)*
-- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées *(ETU004352)*
+- [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées *(ETU004352)*
 - [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes *(ETU004221)*
-- [ ] Changer son mot de passe en saisissant l'ancien *(ETU004352)*
+- [x] Changer son mot de passe en saisissant l'ancien *(ETU004352)*
 
 **Adresse du dernier commit : …**
 
@@ -226,15 +228,16 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Préparation & SQL | Antigravity | Création de la doc Markdown et de `gargote.sql` | Exécution de `sqlite3` + `PRAGMA foreign_key_check` | Textes simplifiés et alignés sur la structure `my-project` |
+| Auth & Clients (ETU004352) | Antigravity | Squelette FlightMVC, connexion `Argon2id`, CRUD Clients, Profil, Admin | Tests `curl` des codes `200`/`303`/`403`/`404` et test d'injection `role` | Suppression des `use` en double dans `routes.php` après fusion |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Au départ, les notes mentionnaient PostgreSQL alors que le projet utilise SQLite, et `routes.php` contenait des imports en double après fusion (`Cannot use CustomerController because the name is already in use`), repéré immédiatement au lancement de `php -S` puis corrigé.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+Le pattern **PRG (Post/Redirect/Get)** avec jeton **CSRF** : après un `POST` réussi (ou en erreur), on sauvegarde le message et l'ancienne saisie en session puis on redirige en `GET`. Ainsi, si l'utilisateur appuie sur F5, le formulaire n'est jamais renvoyé une deuxième fois.
 
 ---
 
@@ -244,7 +247,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 2026-12-08 | 3h | (ETU004352) CRUD Clients, Profil & mot de passe, Administration & `AuditLog`, tests `403`/`404` et test sécurité profil. | Finaliser et vérifier la partie ETU004221 (Produits, Commandes, Tableau de bord, Maquettes). | Conflit d'imports résolu dans `routes.php`. |
 
 ---
 
@@ -252,7 +255,7 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU004352 — `Aliah-hub`) | **Fait :** prérequis niveau 1, `gargote.sql`, `README`, `note-recherche-gargote.md`, tri/URL/état vide sur Clients, PRG/CSRF/validation serveur, suppression logique, Profil & mot de passe, Fil d'Ariane et retours visuels. **Reste à faire :** suppression définitive admin, test de sécurité sur le champ rôle du profil, vérification contraste WCAG, finalisation des scénarios de démo Clients/Profil. |
+| Membre 1 (ETU004352 — `Aliah-hub`) | **Fait :** prérequis niveau 1, `gargote.sql`, `README`, `note-recherche-gargote.md`, tri/URL/état vide sur Clients, test 100 005 lignes (`77,99 ms`), PRG/CSRF/validation serveur, suppression logique et suppression définitive admin (`403`/`303`), Profil & mot de passe (avec test d'injection `role`), Administration & `AuditLog`, Fil d'Ariane, retours visuels et vérification du contraste WCAG. **Reste à faire :** Aucun (part ETU004352 terminée). |
 | Membre 2 (ETU004221 — `sharone-tech`) | **Fait :** tables `Category`, `Product`, `Order`, `OrderLine` dans `gargote.sql`. **Reste à faire :** CRUD Produits & Catégories, CRUD Commandes multi-lignes, recherche avec délai et filtres (statut/date/catégorie), erreurs près des champs, Tableau de bord (3 KPI + graphique), page `500` sans trace technique, charte graphique/maquettes/responsive et test utilisateur externe. |
 
 ---

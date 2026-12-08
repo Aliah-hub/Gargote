@@ -5,7 +5,10 @@ $role = $userRole ?? 'utilisateur';
 $manager = in_array($role, ['gestionnaire', 'administrateur'], true);
 ?>
 <header class="topbar">
-	<a class="brand" href="<?= $manager ? '/dashboard' : '/orders' ?>">Gargote</a>
+	<a class="brand" href="<?= $manager ? '/dashboard' : '/orders' ?>">
+		<span class="brand-dot" aria-hidden="true">G</span>
+		<span>Gargote</span>
+	</a>
 	<nav class="nav-links" aria-label="Menu principal">
 		<?php if ($manager): ?><a href="/dashboard" class="<?= $active === 'dashboard' ? 'active' : '' ?>">Accueil</a><?php endif; ?>
 		<a href="/products" class="<?= $active === 'products' ? 'active' : '' ?>">Produits</a>
@@ -26,4 +29,3 @@ $manager = in_array($role, ['gestionnaire', 'administrateur'], true);
 		</form>
 	</nav>
 </header>
-

@@ -98,9 +98,10 @@ $router->group('', function (Router $router): void {
 		$router->post('/orders/@id/cancel', [OrderController::class, 'cancel']);
 		$router->post('/orders/@id/delete', [OrderController::class, 'delete']);
 
-		// Corbeille (ETU004221)
+		// Corbeille (ETU004221 + suppression définitive admin ETU004352)
 		$router->get('/trash', [TrashController::class, 'index']);
 		$router->post('/trash/@type/@id/restore', [TrashController::class, 'restore']);
+		$router->post('/trash/@type/@id/force-delete', [TrashController::class, 'forceDelete']);
 	}, [AuthMiddleware::class]);
 
 }, [SecurityHeadersMiddleware::class]);
