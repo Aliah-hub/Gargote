@@ -1,6 +1,8 @@
 :root {
 	--primary: #9a3412;
 	--primary-hover: #7c2d12;
+	--danger: #b91c1c;
+	--danger-hover: #991b1b;
 	--bg: #faf8f5;
 	--surface: #ffffff;
 	--text: #1f2937;
@@ -34,6 +36,7 @@ body {
 	align-items: center;
 	justify-content: space-between;
 	gap: 16px;
+	flex-wrap: wrap;
 }
 
 .brand {
@@ -46,7 +49,7 @@ body {
 .nav-links {
 	display: flex;
 	align-items: center;
-	gap: 16px;
+	gap: 12px;
 	flex-wrap: wrap;
 }
 
@@ -54,8 +57,11 @@ body {
 	color: var(--text);
 	text-decoration: none;
 	font-weight: 500;
-	padding: 8px 12px;
+	padding: 10px 12px;
 	border-radius: 6px;
+	min-height: 44px;
+	display: inline-flex;
+	align-items: center;
 }
 
 .nav-links a.active,
@@ -64,8 +70,13 @@ body {
 	color: var(--primary);
 }
 
+.inline-form {
+	display: inline;
+	margin: 0;
+}
+
 .container {
-	max-width: 960px;
+	max-width: 1040px;
 	margin: 32px auto;
 	padding: 0 16px;
 }
@@ -82,17 +93,45 @@ body {
 	border-radius: 10px;
 	padding: 24px;
 	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+	margin-bottom: 24px;
+}
+
+.page-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+	margin-bottom: 16px;
+}
+
+.breadcrumb {
+	font-size: 0.9rem;
+	color: var(--muted);
+	margin-bottom: 12px;
+}
+
+.breadcrumb a {
+	color: var(--primary);
+	text-decoration: none;
 }
 
 h1 {
 	margin-top: 0;
+	margin-bottom: 8px;
 	font-size: 1.5rem;
 	color: var(--text);
 }
 
+h2 {
+	margin-top: 0;
+	font-size: 1.2rem;
+	color: var(--text);
+}
+
 .subtitle {
-	margin-top: -8px;
-	margin-bottom: 24px;
+	margin-top: 0;
+	margin-bottom: 20px;
 	color: var(--muted);
 	font-size: 0.95rem;
 }
@@ -109,18 +148,29 @@ label {
 
 input[type="text"],
 input[type="email"],
-input[type="password"] {
+input[type="password"],
+input[type="tel"],
+select,
+textarea {
 	width: 100%;
 	min-height: 44px;
 	padding: 10px 12px;
 	border: 1px solid var(--border);
 	border-radius: 6px;
 	font-size: 1rem;
+	font-family: inherit;
 	color: var(--text);
 	background-color: #ffffff;
 }
 
+textarea {
+	min-height: 96px;
+	resize: vertical;
+}
+
 input:focus,
+select:focus,
+textarea:focus,
 button:focus,
 a:focus {
 	outline: 3px solid #f97316;
@@ -139,6 +189,7 @@ a:focus {
 	font-weight: 600;
 	cursor: pointer;
 	text-decoration: none;
+	gap: 8px;
 }
 
 .btn-primary {
@@ -147,11 +198,16 @@ a:focus {
 	width: 100%;
 }
 
+.btn-auto {
+	width: auto;
+}
+
 .btn-primary:hover {
 	background-color: var(--primary-hover);
 }
 
-.btn-primary:disabled {
+.btn-primary:disabled,
+.btn-danger:disabled {
 	opacity: 0.65;
 	cursor: not-allowed;
 }
@@ -163,6 +219,97 @@ a:focus {
 
 .btn-secondary:hover {
 	background-color: #d1d5db;
+}
+
+.btn-danger {
+	background-color: var(--danger);
+	color: #ffffff;
+}
+
+.btn-danger:hover {
+	background-color: var(--danger-hover);
+}
+
+.btn-sm {
+	min-height: 36px;
+	padding: 6px 12px;
+	font-size: 0.9rem;
+}
+
+.quick-actions,
+.actions-row {
+	display: flex;
+	gap: 12px;
+	flex-wrap: wrap;
+	align-items: center;
+}
+
+.filter-bar {
+	display: flex;
+	gap: 12px;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	margin-bottom: 20px;
+}
+
+.filter-bar .form-group {
+	margin-bottom: 0;
+	flex: 1 1 220px;
+}
+
+.table-responsive {
+	overflow-x: auto;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-top: 8px;
+}
+
+th,
+td {
+	text-align: left;
+	padding: 12px 10px;
+	border-bottom: 1px solid var(--border);
+	vertical-align: middle;
+}
+
+th {
+	font-weight: 700;
+	background-color: #f9fafb;
+	color: var(--text);
+}
+
+.empty-state {
+	text-align: center;
+	padding: 40px 16px;
+	color: var(--muted);
+	border: 1px dashed var(--border);
+	border-radius: 8px;
+	background-color: #f9fafb;
+}
+
+.pagination {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 20px;
+	flex-wrap: wrap;
+}
+
+.detail-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 16px;
+	margin-bottom: 16px;
+}
+
+.detail-item strong {
+	display: block;
+	font-size: 0.85rem;
+	color: var(--muted);
 }
 
 .alert {
@@ -210,6 +357,11 @@ a:focus {
 	color: var(--primary);
 }
 
+.badge-muted {
+	background-color: #e5e7eb;
+	color: var(--text);
+}
+
 .demo-box {
 	margin-top: 20px;
 	padding: 12px;
@@ -218,4 +370,3 @@ a:focus {
 	font-size: 0.88rem;
 	color: var(--muted);
 }
-
