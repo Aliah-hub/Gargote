@@ -14,7 +14,7 @@ class Product
 
 	public function all(string $search = '', ?int $categoryId = null): array
 	{
-		$sql = 'SELECT p.id, p.name, p.description, p.price_ariary, p.is_available,
+		$sql = 'SELECT p.id, p.name, p.description, p.price_ariary, p.stock_quantity, p.is_available,
 				c.name AS category_name, p.category_id
 			FROM products p JOIN categories c ON c.id = p.category_id
 			WHERE p.deleted_at IS NULL AND c.deleted_at IS NULL';
@@ -45,17 +45,26 @@ class Product
 		return $product !== false ? $product : null;
 	}
 
-	public function save(?int $id, int $categoryId, string $name, string $description, int $price, bool $available): void
+	public function save(
+		?int $id,
+		int $categoryId,
+		string $name,
+		string $description,
+		int $price,
+		int $stockQuantity,
+		bool $available
+	): void
 	{
 		if ($id === null) {
 			$stmt = $this->db->prepare(
-				'INSERT INTO products (category_id, name, description, price_ariary, is_available)
-				 VALUES (:category_id, :name, :description, :price, :available)'
+				'INSERT INTO products (category_id, name, description, price_ariary, stock_quantity, is_available)
+				 VALUES (:category_id, :name, :description, :price, :stock_quantity, :available)'
 			);
 		} else {
 			$stmt = $this->db->prepare(
 				'UPDATE products SET category_id = :category_id, name = :name, description = :description,
-				 price_ariary = :price, is_available = :available, updated_at = datetime("now")
+				 price_ariary = :price, stock_quantity = :stock_quantity, is_available = :available,
+				 updated_at = datetime("now")
 				 WHERE id = :id AND deleted_at IS NULL'
 			);
 			$stmt->bindValue(':id', $id, PDO::PARAM_INT);
@@ -64,6 +73,7 @@ class Product
 		$stmt->bindValue(':name', $name);
 		$stmt->bindValue(':description', $description === '' ? null : $description);
 		$stmt->bindValue(':price', $price, PDO::PARAM_INT);
+		$stmt->bindValue(':stock_quantity', $stockQuantity, PDO::PARAM_INT);
 		$stmt->bindValue(':available', $available ? 1 : 0, PDO::PARAM_INT);
 		$stmt->execute();
 	}

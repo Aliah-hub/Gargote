@@ -56,6 +56,7 @@ erDiagram
         TEXT name
         TEXT description
         INTEGER price_ariary
+        INTEGER stock_quantity
         INTEGER is_available
         TEXT created_at
         TEXT updated_at
@@ -132,6 +133,7 @@ Exemple : *Plats chauds*, *Grillades*, *Boissons*, *Desserts*.
 - `name` : nom du plat (`NOT NULL`).
 - `description` : détails du plat.
 - `price_ariary` : prix en Ariary (nombre entier `>= 0`).
+- `stock_quantity` : quantité disponible (`>= 0`), diminuée à la création d'une commande et rendue si elle est annulée.
 - `is_available` : `1` si disponible, `0` sinon.
 - `created_at`, `updated_at`, `deleted_at` : dates.
 

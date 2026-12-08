@@ -14,7 +14,17 @@ class Order
 	{
 	}
 
-	public function all(int $userId, bool $manager, string $search = '', string $status = ''): array
+	public function all(
+		int $userId,
+		bool $manager,
+		string $search = '',
+		string $status = '',
+		string $dateFrom = '',
+		string $dateTo = '',
+		?int $categoryId = null,
+		string $sort = 'ordered_at',
+		string $direction = 'DESC'
+	): array
 	{
 		$sql = 'SELECT o.*, c.full_name AS customer_name, u.full_name AS user_name
 			FROM orders o
@@ -35,7 +45,32 @@ class Order
 			$sql .= ' AND o.status = :status';
 			$params['status'] = $status;
 		}
-		$sql .= ' ORDER BY o.ordered_at DESC';
+		if ($dateFrom !== '') {
+			$sql .= ' AND date(o.ordered_at) >= :date_from';
+			$params['date_from'] = $dateFrom;
+		}
+		if ($dateTo !== '') {
+			$sql .= ' AND date(o.ordered_at) <= :date_to';
+			$params['date_to'] = $dateTo;
+		}
+		if ($categoryId !== null) {
+			$sql .= ' AND EXISTS (
+				SELECT 1 FROM order_lines ol
+				JOIN products p ON p.id = ol.product_id
+				WHERE ol.order_id = o.id AND p.category_id = :category_id
+			)';
+			$params['category_id'] = $categoryId;
+		}
+		$sortColumns = [
+			'order_number' => 'o.order_number',
+			'customer_name' => 'c.full_name',
+			'status' => 'o.status',
+			'total_ariary' => 'o.total_ariary',
+			'ordered_at' => 'o.ordered_at',
+		];
+		$sortColumn = $sortColumns[$sort] ?? $sortColumns['ordered_at'];
+		$sortDirection = strtoupper($direction) === 'ASC' ? 'ASC' : 'DESC';
+		$sql .= ' ORDER BY ' . $sortColumn . ' ' . $sortDirection;
 		$stmt = $this->db->prepare($sql);
 		$stmt->execute($params);
 		return $stmt->fetchAll();
@@ -97,6 +132,7 @@ class Order
 	{
 		$this->db->beginTransaction();
 		try {
+			$this->restoreLineStock($id);
 			$stmt = $this->db->prepare(
 				'UPDATE orders SET customer_id = :customer_id, table_label = :table_label,
 				 notes = :notes, updated_at = datetime("now")
@@ -124,7 +160,13 @@ class Order
 	private function saveLines(int $orderId, array $items): int
 	{
 		$productQuery = $this->db->prepare(
-			'SELECT price_ariary FROM products WHERE id = :id AND is_available = 1 AND deleted_at IS NULL'
+			'SELECT price_ariary, stock_quantity FROM products
+			 WHERE id = :id AND is_available = 1 AND deleted_at IS NULL'
+		);
+		$stockUpdate = $this->db->prepare(
+			'UPDATE products SET stock_quantity = stock_quantity - :quantity
+			 WHERE id = :id AND stock_quantity >= :available_quantity
+			 AND is_available = 1 AND deleted_at IS NULL'
 		);
 		$lineInsert = $this->db->prepare(
 			'INSERT INTO order_lines (order_id, product_id, quantity, unit_price_ariary, line_total_ariary)
@@ -142,10 +184,19 @@ class Order
 				continue;
 			}
 			$productQuery->execute(['id' => $productId]);
-			$price = $productQuery->fetchColumn();
-			if ($price === false) {
+			$product = $productQuery->fetch();
+			if ($product === false) {
 				throw new InvalidArgumentException('Un produit choisi n’est plus disponible.');
 			}
+			$stockUpdate->execute([
+				'quantity' => $quantity,
+				'id' => $productId,
+				'available_quantity' => $quantity,
+			]);
+			if ($stockUpdate->rowCount() !== 1) {
+				throw new InvalidArgumentException('Le stock est insuffisant pour la quantité choisie.');
+			}
+			$price = (int) $product['price_ariary'];
 			$lineTotal = (int) $price * $quantity;
 			$lineInsert->execute([
 				'order_id' => $orderId,
@@ -173,11 +224,46 @@ class Order
 
 	public function cancel(int $id): bool
 	{
-		$stmt = $this->db->prepare(
-			"UPDATE orders SET status = 'annulee', updated_at = datetime('now')
-			 WHERE id = :id AND deleted_at IS NULL AND status NOT IN ('annulee', 'payee')"
-		);
+		$this->db->beginTransaction();
+		try {
+			$stmt = $this->db->prepare(
+				"UPDATE orders SET status = 'annulee', updated_at = datetime('now')
+				 WHERE id = :id AND deleted_at IS NULL AND status NOT IN ('annulee', 'payee')"
+			);
+			$stmt->execute(['id' => $id]);
+			if ($stmt->rowCount() === 0) {
+				$this->db->commit();
+				return false;
+			}
+			$this->restoreLineStock($id);
+			$this->db->commit();
+			return true;
+		} catch (Throwable $error) {
+			if ($this->db->inTransaction()) {
+				$this->db->rollBack();
+			}
+			throw $error;
+		}
+	}
+
+	public function updateStatus(int $id, string $status): bool
+	{
+		$allowed = [
+			'en_attente' => ['en_preparation'],
+			'en_preparation' => ['servie'],
+			'servie' => ['payee'],
+		];
+		$stmt = $this->db->prepare('SELECT status FROM orders WHERE id = :id AND deleted_at IS NULL');
 		$stmt->execute(['id' => $id]);
+		$currentStatus = $stmt->fetchColumn();
+		if ($currentStatus === false || !in_array($status, $allowed[$currentStatus] ?? [], true)) {
+			return false;
+		}
+		$stmt = $this->db->prepare(
+			'UPDATE orders SET status = :status, updated_at = datetime("now")
+			 WHERE id = :id AND deleted_at IS NULL'
+		);
+		$stmt->execute(['status' => $status, 'id' => $id]);
 		return $stmt->rowCount() > 0;
 	}
 
@@ -212,11 +298,51 @@ class Order
 		)->fetchAll();
 	}
 
-	public function availableProducts(): array
+	public function categories(): array
 	{
 		return $this->db->query(
-			'SELECT id, name, price_ariary FROM products
-			 WHERE deleted_at IS NULL AND is_available = 1 ORDER BY name'
+			'SELECT id, name FROM categories WHERE deleted_at IS NULL ORDER BY sort_order, name'
 		)->fetchAll();
+	}
+
+	public function availableProducts(?int $orderId = null): array
+	{
+		if ($orderId === null) {
+			return $this->db->query(
+				'SELECT id, name, price_ariary, stock_quantity FROM products
+				 WHERE deleted_at IS NULL AND is_available = 1 AND stock_quantity > 0 ORDER BY name'
+			)->fetchAll();
+		}
+		$stmt = $this->db->prepare(
+			'SELECT p.id, p.name, p.price_ariary,
+				p.stock_quantity + COALESCE(
+					(SELECT SUM(ol.quantity) FROM order_lines ol
+					 WHERE ol.product_id = p.id AND ol.order_id = :order_id), 0
+				) AS stock_quantity
+			 FROM products p
+			 WHERE p.deleted_at IS NULL AND p.is_available = 1
+			 AND (p.stock_quantity > 0 OR EXISTS (
+				SELECT 1 FROM order_lines ol
+				WHERE ol.product_id = p.id AND ol.order_id = :order_id_exists
+			 ))
+			 ORDER BY p.name'
+		);
+		$stmt->execute(['order_id' => $orderId, 'order_id_exists' => $orderId]);
+		return $stmt->fetchAll();
+	}
+
+	private function restoreLineStock(int $orderId): void
+	{
+		$stmt = $this->db->prepare(
+			'SELECT product_id, SUM(quantity) AS quantity
+			 FROM order_lines WHERE order_id = :order_id GROUP BY product_id'
+		);
+		$stmt->execute(['order_id' => $orderId]);
+		$update = $this->db->prepare(
+			'UPDATE products SET stock_quantity = stock_quantity + :quantity WHERE id = :id'
+		);
+		foreach ($stmt->fetchAll() as $line) {
+			$update->execute(['quantity' => (int) $line['quantity'], 'id' => (int) $line['product_id']]);
+		}
 	}
 }
