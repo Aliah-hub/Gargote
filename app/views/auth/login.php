@@ -15,7 +15,7 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 			<section class="auth-hero">
 				<img src="/assets/images/hero-dish.jpg" alt="Plat frais de la gargote">
 				<h1>Gargote Fraîcheur</h1>
-				<p class="subtitle">Cuisine maison du jour, gestion simple des clients et des commandes.</p>
+				<p class="subtitle">Cuisine maison du jour</p>
 			</section>
 
 			<section class="auth-panel">
@@ -75,7 +75,7 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 			</section>
 		</div>
 	</main>
-	<footer class="site-footer">Gargote — Cuisine fraîche &amp; gestion de restaurant</footer>
+	<?php include __DIR__ . '/../layouts/footer.php'; ?>
 	<script src="/assets/js/app.js"></script>
 </body>
 </html>
