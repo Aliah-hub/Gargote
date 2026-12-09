@@ -29,6 +29,10 @@ CREATE TABLE users (
     is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
     reset_token_hash TEXT NULL,
     reset_expires_at TEXT NULL,
+    email_verified_at TEXT NULL,
+    pending_email TEXT NULL,
+    email_verification_token_hash TEXT NULL,
+    email_verification_expires_at TEXT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at TEXT NOT NULL DEFAULT (datetime('now')),
     deleted_at TEXT NULL
@@ -172,11 +176,11 @@ CREATE INDEX idx_password_reset_email_date ON password_reset_requests(email, req
 -- Mot de passe de démonstration pour tous les comptes : Gargote2026!
 -- ============================================================================
 
-INSERT INTO users (id, full_name, email, password_hash, role, is_active) VALUES
-(1, 'Aliah Sakina (Admin)', 'admin@gargote.mg', '$argon2id$v=19$m=65536,t=4,p=1$OC9xWEFyUGk1QVo2REpsdA$4n3NfpBgSc9I01dKQSVvRe5ofPQV3gMADMAn0SrHvC4', 'administrateur', 1),
-(2, 'Sharone (Gestionnaire)', 'gerant@gargote.mg', '$argon2id$v=19$m=65536,t=4,p=1$OC9xWEFyUGk1QVo2REpsdA$4n3NfpBgSc9I01dKQSVvRe5ofPQV3gMADMAn0SrHvC4', 'gestionnaire', 1),
-(3, 'Ravo (Serveur 1)', 'ravo@gargote.mg', '$argon2id$v=19$m=65536,t=4,p=1$OC9xWEFyUGk1QVo2REpsdA$4n3NfpBgSc9I01dKQSVvRe5ofPQV3gMADMAn0SrHvC4', 'utilisateur', 1),
-(4, 'Miora (Serveur 2)', 'miora@gargote.mg', '$argon2id$v=19$m=65536,t=4,p=1$OC9xWEFyUGk1QVo2REpsdA$4n3NfpBgSc9I01dKQSVvRe5ofPQV3gMADMAn0SrHvC4', 'utilisateur', 1);
+INSERT INTO users (id, full_name, email, password_hash, role, is_active, email_verified_at) VALUES
+(1, 'Aliah Sakina (Admin)', 'admin@gargote.mg', '$argon2id$v=19$m=65536,t=4,p=1$OC9xWEFyUGk1QVo2REpsdA$4n3NfpBgSc9I01dKQSVvRe5ofPQV3gMADMAn0SrHvC4', 'administrateur', 1, datetime('now')),
+(2, 'Sharone (Gestionnaire)', 'gerant@gargote.mg', '$argon2id$v=19$m=65536,t=4,p=1$OC9xWEFyUGk1QVo2REpsdA$4n3NfpBgSc9I01dKQSVvRe5ofPQV3gMADMAn0SrHvC4', 'gestionnaire', 1, datetime('now')),
+(3, 'Ravo (Serveur 1)', 'ravo@gargote.mg', '$argon2id$v=19$m=65536,t=4,p=1$OC9xWEFyUGk1QVo2REpsdA$4n3NfpBgSc9I01dKQSVvRe5ofPQV3gMADMAn0SrHvC4', 'utilisateur', 1, datetime('now')),
+(4, 'Miora (Serveur 2)', 'miora@gargote.mg', '$argon2id$v=19$m=65536,t=4,p=1$OC9xWEFyUGk1QVo2REpsdA$4n3NfpBgSc9I01dKQSVvRe5ofPQV3gMADMAn0SrHvC4', 'utilisateur', 1, datetime('now'));
 
 INSERT INTO customers (id, full_name, phone, email, address, notes) VALUES
 (1, 'Rakoto Jean', '034 12 345 67', 'rakoto.jean@mail.mg', 'Analakely, Antananarivo', 'Client régulier du midi'),

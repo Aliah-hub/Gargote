@@ -23,6 +23,8 @@ $router->group('', function (Router $router): void {
 	$router->post('/login', [AuthController::class, 'login']);
 	$router->get('/register', [AuthController::class, 'showRegister']);
 	$router->post('/register', [AuthController::class, 'register']);
+	$router->get('/verify-email', [AuthController::class, 'verifyEmail']);
+	$router->post('/verify-email/resend', [AuthController::class, 'resendVerification']);
 	$router->get('/forgot-password', [AuthController::class, 'showForgotPassword']);
 	$router->post('/forgot-password', [AuthController::class, 'forgotPassword']);
 	$router->get('/reset-password', [AuthController::class, 'showResetPassword']);
@@ -43,6 +45,7 @@ $router->group('', function (Router $router): void {
 		$router->get('/profile', [ProfileController::class, 'index']);
 		$router->post('/profile', [ProfileController::class, 'updateProfile']);
 		$router->post('/profile/password', [ProfileController::class, 'updatePassword']);
+		$router->post('/profile/email/resend', [ProfileController::class, 'resendEmailVerification']);
 
 		$router->get('/admin/users', [AdminController::class, 'users']);
 		$router->post('/admin/users/@id/role', [AdminController::class, 'updateUserRole']);

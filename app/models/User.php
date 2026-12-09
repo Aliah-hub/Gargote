@@ -18,7 +18,8 @@ class User
 	public function findByEmail(string $email): ?array
 	{
 		$stmt = $this->db->prepare(
-			'SELECT id, full_name, email, password_hash, role, is_active
+			'SELECT id, full_name, email, password_hash, role, is_active, email_verified_at,
+			        pending_email, email_verification_token_hash, email_verification_expires_at
 			 FROM users
 			 WHERE email = :email AND deleted_at IS NULL
 			 LIMIT 1'
@@ -32,7 +33,8 @@ class User
 	public function findById(int $id): ?array
 	{
 		$stmt = $this->db->prepare(
-			'SELECT id, full_name, email, role, is_active, created_at
+			'SELECT id, full_name, email, role, is_active, email_verified_at,
+			        pending_email, email_verification_token_hash, email_verification_expires_at, created_at
 			 FROM users
 			 WHERE id = :id AND deleted_at IS NULL
 			 LIMIT 1'
@@ -69,6 +71,78 @@ class User
 		return (int) $this->db->lastInsertId();
 	}
 
+	public function storeEmailVerificationToken(int $userId, string $tokenHash, string $expiresAt, ?string $pendingEmail = null): void
+	{
+		$stmt = $this->db->prepare(
+			"UPDATE users
+			 SET email_verification_token_hash = :hash,
+				 email_verification_expires_at = :expires_at,
+				 pending_email = :pending_email,
+				 updated_at = datetime('now')
+			 WHERE id = :id AND deleted_at IS NULL"
+		);
+		$stmt->execute([
+			'id' => $userId,
+			'hash' => $tokenHash,
+			'expires_at' => $expiresAt,
+			'pending_email' => $pendingEmail,
+		]);
+	}
+
+	public function findByEmailVerificationTokenHash(string $tokenHash): ?array
+	{
+		$stmt = $this->db->prepare(
+			'SELECT id, full_name, email, pending_email, email_verification_expires_at, is_active
+			 FROM users
+			 WHERE email_verification_token_hash = :hash AND deleted_at IS NULL
+			 LIMIT 1'
+		);
+		$stmt->execute(['hash' => $tokenHash]);
+		$row = $stmt->fetch();
+
+		return $row !== false ? $row : null;
+	}
+
+	public function verifyEmail(int $userId): bool
+	{
+		$user = $this->findById($userId);
+		if ($user === null) {
+			return false;
+		}
+
+		$pendingEmail = $user['pending_email'] !== null ? (string) $user['pending_email'] : null;
+		$newEmail = $pendingEmail !== null ? $pendingEmail : (string) $user['email'];
+
+		$stmt = $this->db->prepare(
+			"UPDATE users
+			 SET email = :email,
+				 email_verified_at = datetime('now'),
+				 pending_email = NULL,
+				 email_verification_token_hash = NULL,
+				 email_verification_expires_at = NULL,
+				 updated_at = datetime('now')
+			 WHERE id = :id AND deleted_at IS NULL"
+		);
+
+		return $stmt->execute([
+			'id' => $userId,
+			'email' => $newEmail,
+		]);
+	}
+
+	public function clearEmailVerificationRequest(int $userId): void
+	{
+		$stmt = $this->db->prepare(
+			"UPDATE users
+			 SET email_verification_token_hash = NULL,
+				 email_verification_expires_at = NULL,
+				 pending_email = NULL,
+				 updated_at = datetime('now')
+			 WHERE id = :id"
+		);
+		$stmt->execute(['id' => $userId]);
+	}
+
 	public function verifyPasswordById(int $id, string $plainPassword): bool
 	{
 		$stmt = $this->db->prepare('SELECT password_hash FROM users WHERE id = :id AND deleted_at IS NULL LIMIT 1');
@@ -103,6 +177,36 @@ class User
 			'id' => $id,
 			'full_name' => $fullName,
 			'email' => $email,
+		]);
+	}
+
+	public function updateFullName(int $id, string $fullName): bool
+	{
+		$stmt = $this->db->prepare(
+			"UPDATE users
+			 SET full_name = :full_name,
+				 updated_at = datetime('now')
+			 WHERE id = :id AND deleted_at IS NULL"
+		);
+
+		return $stmt->execute([
+			'id' => $id,
+			'full_name' => $fullName,
+		]);
+	}
+
+	public function requestPendingEmail(int $id, string $pendingEmail): bool
+	{
+		$stmt = $this->db->prepare(
+			"UPDATE users
+			 SET pending_email = :pending_email,
+				 updated_at = datetime('now')
+			 WHERE id = :id AND deleted_at IS NULL"
+		);
+
+		return $stmt->execute([
+			'id' => $id,
+			'pending_email' => $pendingEmail,
 		]);
 	}
 

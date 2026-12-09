@@ -72,6 +72,13 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 				<p class="auth-footer">
 					<a href="/forgot-password">Mot de passe oublié ?</a> · <a href="/register">Créer un compte</a>
 				</p>
+				<form method="POST" action="/verify-email/resend" data-prevent-double-submit="1">
+					<input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
+					<input type="hidden" name="email" value="<?= $e($oldEmail ?? '') ?>">
+					<button type="submit" class="btn btn-secondary btn-auto" data-loading-text="Envoi...">
+						Renvoyer le lien de vérification
+					</button>
+				</form>
 			</section>
 		</div>
 	</main>

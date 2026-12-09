@@ -98,7 +98,13 @@ class ProfileController
 			}
 		}
 
-		$userModel->updateProfile($userId, $fullName, $email);
+		$emailChanged = $email !== strtolower((string) $currentUser['email']);
+		$userModel->updateFullName($userId, $fullName);
+
+		if ($emailChanged) {
+			$userModel->requestPendingEmail($userId, $email);
+			$this->sendEmailVerification($userId, (string) $currentUser['email'], $email);
+		}
 		$_SESSION['user_name'] = $fullName;
 
 		(new AuditLog($this->app->db()))->log(
@@ -111,8 +117,63 @@ class ProfileController
 		);
 
 		Flash::clearOld();
-		Flash::set('success', 'Votre profil a été mis à jour.');
+		Flash::set(
+			'success',
+			$emailChanged
+				? 'Votre nom a été mis à jour. Votre nouvelle adresse est conservée en attente de vérification.'
+				: 'Votre profil a été mis à jour.'
+		);
 		$this->app->redirect('/profile');
+	}
+
+	public function resendEmailVerification(): void
+	{
+		$request = $this->app->request();
+		if (!Csrf::verify($request->data['csrf_token'] ?? null)) {
+			Flash::set('error', 'Session expirée. Veuillez réessayer.');
+			$this->app->redirect('/profile');
+			return;
+		}
+
+		$userId = (int) ($_SESSION['user_id'] ?? 0);
+		$userModel = new User($this->app->db());
+		$user = $userModel->findById($userId);
+		if ($user === null) {
+			$this->app->redirect('/login');
+			return;
+		}
+
+		$pendingEmail = $user['pending_email'] !== null ? (string) $user['pending_email'] : null;
+		$this->sendEmailVerification($userId, (string) $user['email'], $pendingEmail);
+		Flash::set('success', 'Un nouveau lien de vérification a été envoyé.');
+		$this->app->redirect('/profile');
+	}
+
+	private function sendEmailVerification(int $userId, string $email, ?string $pendingEmail): void
+	{
+		$plainToken = bin2hex(random_bytes(32));
+		$userModel = new User($this->app->db());
+		$userModel->storeEmailVerificationToken(
+			$userId,
+			hash('sha256', $plainToken),
+			date('Y-m-d H:i:s', time() + 1800),
+			$pendingEmail
+		);
+
+		$logDir = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'log';
+		if (!is_dir($logDir)) {
+			mkdir($logDir, 0775, true);
+		}
+		$verifyUrl = '/verify-email?token=' . urlencode($plainToken);
+		$logLine = sprintf(
+			"[%s] TO: %s | EXPIRES: %s | VERIFY_LINK: %s%s",
+			date('Y-m-d H:i:s'),
+			$pendingEmail ?? $email,
+			date('Y-m-d H:i:s', time() + 1800),
+			$verifyUrl,
+			PHP_EOL
+		);
+		file_put_contents($logDir . DIRECTORY_SEPARATOR . 'emails.log', $logLine, FILE_APPEND);
 	}
 
 	public function updatePassword(): void

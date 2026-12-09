@@ -78,6 +78,13 @@ class AuthController
 			return;
 		}
 
+		if ($user['email_verified_at'] === null) {
+			Flash::setOld(['email' => $email]);
+			Flash::set('error', 'Votre adresse e-mail doit être vérifiée avant de pouvoir accéder à Gargote.');
+			$this->app->redirect('/login');
+			return;
+		}
+
 		session_regenerate_id(true);
 		$_SESSION['user_id'] = (int) $user['id'];
 		$_SESSION['user_name'] = $user['full_name'];
@@ -166,6 +173,7 @@ class AuthController
 		}
 
 		$newUserId = $userModel->create($fullName, $email, $password);
+		$this->sendEmailVerification($newUserId, $email, null);
 		(new AuditLog($this->app->db()))->log(
 			$newUserId,
 			'USER_REGISTER',
@@ -175,8 +183,87 @@ class AuthController
 			$_SERVER['REMOTE_ADDR'] ?? null
 		);
 		Flash::clearOld();
-		Flash::set('success', 'Compte créé avec succès ! Vous pouvez maintenant vous connecter.');
+		Flash::set('success', 'Compte créé. Vérifiez votre adresse e-mail avec le lien envoyé (simulé dans app/log/emails.log) avant de vous connecter.');
 		$this->app->redirect('/login');
+	}
+
+	public function verifyEmail(): void
+	{
+		$plainToken = (string) ($this->app->request()->query['token'] ?? '');
+		if ($plainToken === '' || strlen($plainToken) !== 64 || !ctype_xdigit($plainToken)) {
+			Flash::set('error', 'Ce lien de vérification est invalide.');
+			$this->app->redirect('/login');
+			return;
+		}
+
+		$userModel = new User($this->app->db());
+		$user = $userModel->findByEmailVerificationTokenHash(hash('sha256', $plainToken));
+		if ($user === null) {
+			Flash::set('error', 'Ce lien de vérification est invalide ou a déjà été utilisé.');
+			$this->app->redirect('/login');
+			return;
+		}
+
+		if (strtotime((string) $user['email_verification_expires_at']) < time()) {
+			Flash::set('error', 'Ce lien de vérification a expiré. Demandez un nouveau lien.');
+			$this->app->redirect('/login');
+			return;
+		}
+
+		$userModel->verifyEmail((int) $user['id']);
+		(new AuditLog($this->app->db()))->log(
+			(int) $user['id'],
+			'EMAIL_VERIFIED',
+			'user',
+			(int) $user['id'],
+			'Adresse e-mail vérifiée',
+			$_SERVER['REMOTE_ADDR'] ?? null
+		);
+		Flash::set('success', 'Votre adresse e-mail a été vérifiée. Vous pouvez maintenant vous connecter.');
+		$this->app->redirect('/login');
+	}
+
+	public function resendVerification(): void
+	{
+		if (!Csrf::verify($this->app->request()->data['csrf_token'] ?? null)) {
+			Flash::set('error', 'Session expirée. Veuillez réessayer.');
+			$this->app->redirect('/login');
+			return;
+		}
+
+		$email = strtolower(Validator::clean($this->app->request()->data['email'] ?? ''));
+		$userModel = new User($this->app->db());
+		$user = $userModel->findByEmail($email);
+
+		if ($user !== null && $user['email_verified_at'] === null) {
+			$this->sendEmailVerification((int) $user['id'], $email, null);
+		}
+
+		Flash::set('success', 'Si cette adresse correspond à un compte non vérifié, un nouveau lien a été envoyé.');
+		$this->app->redirect('/login');
+	}
+
+	private function sendEmailVerification(int $userId, string $email, ?string $pendingEmail): void
+	{
+		$plainToken = bin2hex(random_bytes(32));
+		$tokenHash = hash('sha256', $plainToken);
+		$expiresAt = date('Y-m-d H:i:s', time() + 1800);
+		(new User($this->app->db()))->storeEmailVerificationToken($userId, $tokenHash, $expiresAt, $pendingEmail);
+
+		$logDir = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'log';
+		if (!is_dir($logDir)) {
+			mkdir($logDir, 0775, true);
+		}
+		$verifyUrl = '/verify-email?token=' . urlencode($plainToken);
+		$logLine = sprintf(
+			"[%s] TO: %s | EXPIRES: %s | VERIFY_LINK: %s%s",
+			date('Y-m-d H:i:s'),
+			$pendingEmail ?? $email,
+			$expiresAt,
+			$verifyUrl,
+			PHP_EOL
+		);
+		file_put_contents($logDir . DIRECTORY_SEPARATOR . 'emails.log', $logLine, FILE_APPEND);
 	}
 
 	public function logout(): void

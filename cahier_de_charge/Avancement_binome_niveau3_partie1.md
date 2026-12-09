@@ -75,16 +75,16 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | ETU004221 |
-| Lien de vérification envoyé à l'inscription | [ ] | … | ETU004221 |
-| Renvoi possible du lien | [ ] | … | ETU004221 |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | ETU004221 |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | ETU004221 |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | ETU004221 |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 2026-12-09 | ETU004221 |
+| Lien de vérification envoyé à l'inscription | [x] | 2026-12-09 | ETU004221 |
+| Renvoi possible du lien | [x] | 2026-12-09 | ETU004221 |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 2026-12-09 | ETU004221 |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 2026-12-09 | ETU004221 |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 2026-12-09 | ETU004221 |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+Avant vérification, l'utilisateur ne peut pas ouvrir une session : la connexion vérifie `email_verified_at` et refuse l'accès avec un message demandant de confirmer l'adresse. Il peut renvoyer le lien depuis la page de connexion ou depuis son profil. Le jeton est aléatoire, haché en SHA-256, expire après 30 minutes et est à usage unique. Cette règle empêche un compte créé avec une adresse erronée ou non contrôlée d'accéder aux fonctions métier.
 
 ---
 

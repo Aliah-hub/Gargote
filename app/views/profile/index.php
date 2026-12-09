@@ -57,6 +57,23 @@ $initial = mb_strtoupper(mb_substr((string) $user['full_name'], 0, 1));
 					<input type="email" id="email" name="email" value="<?= $e($oldEmail) ?>" required>
 				</div>
 
+				<?php if (!empty($user['pending_email'])): ?>
+					<div class="alert alert-error" role="status">
+						<span aria-hidden="true">⚠</span>
+						<span>
+							Adresse actuelle : <?= $e((string) $user['email']) ?>.
+							La nouvelle adresse <?= $e((string) $user['pending_email']) ?> reste en attente de vérification.
+						</span>
+					</div>
+				<?php elseif ($user['email_verified_at'] === null): ?>
+					<div class="alert alert-error" role="status">
+						<span aria-hidden="true">⚠</span>
+						<span>Cette adresse e-mail n'est pas encore vérifiée.</span>
+					</div>
+				<?php else: ?>
+					<p class="subtitle">Adresse vérifiée.</p>
+				<?php endif; ?>
+
 				<div class="form-group">
 					<label for="current_password_email">Mot de passe actuel (obligatoire seulement si vous changez d'e-mail)</label>
 					<input type="password" id="current_password_email" name="current_password_email" autocomplete="current-password">
@@ -66,6 +83,14 @@ $initial = mb_strtoupper(mb_substr((string) $user['full_name'], 0, 1));
 					Mettre à jour le profil
 				</button>
 			</form>
+			<?php if (!empty($user['pending_email']) || $user['email_verified_at'] === null): ?>
+				<form method="POST" action="/profile/email/resend" data-prevent-double-submit="1">
+					<input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
+					<button type="submit" class="btn btn-secondary btn-auto" data-loading-text="Envoi...">
+						Renvoyer le lien de vérification
+					</button>
+				</form>
+			<?php endif; ?>
 		</section>
 
 		<section class="card">
