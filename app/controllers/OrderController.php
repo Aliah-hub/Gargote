@@ -85,6 +85,7 @@ class OrderController
 			'title' => 'Commande ' . $order['order_number'],
 			'order' => $order,
 			'lines' => (new OrderLine($this->app->db()))->forOrder($orderId),
+			'statusHistory' => $orderModel->statusHistory($orderId),
 			'userRole' => $_SESSION['user_role'] ?? '',
 			'canEdit' => !in_array($order['status'], ['payee', 'annulee'], true)
 				&& ($this->isManager() || ((int) $order['user_id'] === (int) $_SESSION['user_id'] && $order['status'] === 'en_attente')),
@@ -254,7 +255,7 @@ class OrderController
 				$this->notFound();
 				return;
 			}
-			if ($model->cancel((int) $id)) {
+			if ($model->cancel((int) $id, (int) $_SESSION['user_id'])) {
 				Flash::set('success', 'Commande annulée.');
 			} else {
 				Flash::set('error', 'Cette commande est déjà annulée ou payée.');
@@ -280,7 +281,7 @@ class OrderController
 			$this->notFound();
 			return;
 		}
-		if (!$model->updateStatus((int) $id, $status)) {
+		if (!$model->updateStatus((int) $id, $status, (int) $_SESSION['user_id'])) {
 			Flash::set('error', 'Ce changement de statut n’est pas autorisé.');
 			$this->app->redirect('/orders/' . $id);
 			return;

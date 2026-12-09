@@ -8,6 +8,7 @@ PRAGMA foreign_keys = ON;
 
 -- Suppression préalable dans l'ordre inverse des dépendances
 DROP TABLE IF EXISTS password_reset_requests;
+DROP TABLE IF EXISTS order_status_history;
 DROP TABLE IF EXISTS audit_logs;
 DROP TABLE IF EXISTS order_lines;
 DROP TABLE IF EXISTS orders;
@@ -118,7 +119,22 @@ CREATE TABLE order_lines (
 );
 
 -- ============================================================================
--- 7. Table du journal des actions (AuditLog - Niveau avancé)
+-- 7. Historique des changements de statut des commandes (Niveau 3)
+-- ============================================================================
+CREATE TABLE order_status_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL,
+    old_status TEXT NULL,
+    new_status TEXT NOT NULL
+        CHECK (new_status IN ('en_attente', 'en_preparation', 'servie', 'payee', 'annulee')),
+    user_id INTEGER NULL,
+    changed_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
+-- ============================================================================
+-- 8. Table du journal des actions (AuditLog - Niveau avancé)
 -- ============================================================================
 CREATE TABLE audit_logs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -133,7 +149,7 @@ CREATE TABLE audit_logs (
 );
 
 -- ============================================================================
--- 8. Table de limitation des demandes de réinitialisation (Niveau 3)
+-- 9. Table de limitation des demandes de réinitialisation (Niveau 3)
 -- ============================================================================
 CREATE TABLE password_reset_requests (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -166,6 +182,7 @@ CREATE INDEX idx_orders_deleted ON orders(deleted_at);
 
 CREATE INDEX idx_order_lines_order ON order_lines(order_id);
 CREATE INDEX idx_order_lines_product ON order_lines(product_id);
+CREATE INDEX idx_order_status_history_order ON order_status_history(order_id, changed_at);
 
 CREATE INDEX idx_audit_logs_user ON audit_logs(user_id);
 CREATE INDEX idx_audit_logs_created ON audit_logs(created_at);

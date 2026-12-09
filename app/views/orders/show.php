@@ -52,4 +52,24 @@ $statuses = ['en_attente' => 'En attente', 'en_preparation' => 'En préparation'
 			<?php endif; ?>
 		</div>
 	</section>
+	<section class="card">
+		<h2>Historique des statuts</h2>
+		<?php if ($statusHistory === []): ?>
+			<p>Aucun changement de statut enregistré.</p>
+		<?php else: ?>
+			<div class="table-wrap"><table>
+				<thead><tr><th>Date</th><th>Ancien statut</th><th>Nouveau statut</th><th>Modifié par</th></tr></thead>
+				<tbody>
+					<?php foreach ($statusHistory as $change): ?>
+						<tr>
+							<td><?= $e((string) $change['changed_at']) ?></td>
+							<td><?= $e($change['old_status'] === null ? 'Création' : ($statuses[$change['old_status']] ?? $change['old_status'])) ?></td>
+							<td><?= $e($statuses[$change['new_status']] ?? $change['new_status']) ?></td>
+							<td><?= $e($change['user_name'] ?? 'Utilisateur supprimé') ?></td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table></div>
+		<?php endif; ?>
+	</section>
 <?php include __DIR__ . '/../layouts/footer.php'; ?>

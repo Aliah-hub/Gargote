@@ -116,16 +116,20 @@ Avant vérification, l'utilisateur ne peut pas ouvrir une session : la connexion
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | ETU004221 |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | ETU004221 |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | ETU004221 |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | ETU004221 |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 2026-12-09 | ETU004221 |
+| Enregistrement automatique à chaque changement de statut | [x] | 2026-12-09 | ETU004221 |
+| Affichage chronologique dans le détail d'une commande | [x] | 2026-12-09 | ETU004221 |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 2026-12-09 | ETU004221 |
 
 **Transitions autorisées (à compléter) :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+| `en_attente` | `en_preparation`, `annulee` | Gestionnaire ou administrateur |
+| `en_preparation` | `servie`, `annulee` | Gestionnaire ou administrateur |
+| `servie` | `payee`, `annulee` | Gestionnaire ou administrateur |
+| `payee` | Aucun | Aucun |
+| `annulee` | Aucun | Aucun |
 
 ---
 

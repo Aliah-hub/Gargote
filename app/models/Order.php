@@ -118,6 +118,7 @@ class Order
 			$orderId = (int) $this->db->lastInsertId();
 			$total = $this->saveLines($orderId, $items);
 			$this->setTotal($orderId, $total);
+			$this->recordStatusChange($orderId, null, 'en_attente', $userId);
 			$this->db->commit();
 			return $orderId;
 		} catch (Throwable $error) {
@@ -222,19 +223,31 @@ class Order
 		$stmt->execute(['total' => $total, 'id' => $orderId]);
 	}
 
-	public function cancel(int $id): bool
+	public function cancel(int $id, int $userId): bool
 	{
 		$this->db->beginTransaction();
 		try {
 			$stmt = $this->db->prepare(
-				"UPDATE orders SET status = 'annulee', updated_at = datetime('now')
+				"SELECT status FROM orders
 				 WHERE id = :id AND deleted_at IS NULL AND status NOT IN ('annulee', 'payee')"
 			);
 			$stmt->execute(['id' => $id]);
+			$currentStatus = $stmt->fetchColumn();
+			if ($currentStatus === false) {
+				$this->db->commit();
+				return false;
+			}
+
+			$stmt = $this->db->prepare(
+				"UPDATE orders SET status = 'annulee', updated_at = datetime('now')
+				 WHERE id = :id AND status = :current_status AND deleted_at IS NULL"
+			);
+			$stmt->execute(['id' => $id, 'current_status' => $currentStatus]);
 			if ($stmt->rowCount() === 0) {
 				$this->db->commit();
 				return false;
 			}
+			$this->recordStatusChange($id, (string) $currentStatus, 'annulee', $userId);
 			$this->restoreLineStock($id);
 			$this->db->commit();
 			return true;
@@ -246,25 +259,77 @@ class Order
 		}
 	}
 
-	public function updateStatus(int $id, string $status): bool
+	public function updateStatus(int $id, string $status, int $userId): bool
 	{
-		$allowed = [
+		$allowedTransitions = [
 			'en_attente' => ['en_preparation'],
 			'en_preparation' => ['servie'],
 			'servie' => ['payee'],
 		];
-		$stmt = $this->db->prepare('SELECT status FROM orders WHERE id = :id AND deleted_at IS NULL');
-		$stmt->execute(['id' => $id]);
-		$currentStatus = $stmt->fetchColumn();
-		if ($currentStatus === false || !in_array($status, $allowed[$currentStatus] ?? [], true)) {
-			return false;
+		$this->db->beginTransaction();
+		try {
+			$stmt = $this->db->prepare(
+				'SELECT status FROM orders WHERE id = :id AND deleted_at IS NULL'
+			);
+			$stmt->execute(['id' => $id]);
+			$currentStatus = $stmt->fetchColumn();
+			if (
+				$currentStatus === false
+				|| !in_array($status, $allowedTransitions[$currentStatus] ?? [], true)
+			) {
+				$this->db->commit();
+				return false;
+			}
+
+			$stmt = $this->db->prepare(
+				'UPDATE orders SET status = :status, updated_at = datetime("now")
+				 WHERE id = :id AND status = :current_status AND deleted_at IS NULL'
+			);
+			$stmt->execute([
+				'status' => $status,
+				'id' => $id,
+				'current_status' => $currentStatus,
+			]);
+			if ($stmt->rowCount() === 0) {
+				$this->db->commit();
+				return false;
+			}
+			$this->recordStatusChange($id, (string) $currentStatus, $status, $userId);
+			$this->db->commit();
+			return true;
+		} catch (Throwable $error) {
+			if ($this->db->inTransaction()) {
+				$this->db->rollBack();
+			}
+			throw $error;
 		}
+	}
+
+	public function statusHistory(int $orderId): array
+	{
 		$stmt = $this->db->prepare(
-			'UPDATE orders SET status = :status, updated_at = datetime("now")
-			 WHERE id = :id AND deleted_at IS NULL'
+			'SELECT h.old_status, h.new_status, h.changed_at, u.full_name AS user_name
+			 FROM order_status_history h
+			 LEFT JOIN users u ON u.id = h.user_id
+			 WHERE h.order_id = :order_id
+			 ORDER BY h.changed_at ASC, h.id ASC'
 		);
-		$stmt->execute(['status' => $status, 'id' => $id]);
-		return $stmt->rowCount() > 0;
+		$stmt->execute(['order_id' => $orderId]);
+		return $stmt->fetchAll();
+	}
+
+	private function recordStatusChange(int $orderId, ?string $oldStatus, string $newStatus, int $userId): void
+	{
+		$stmt = $this->db->prepare(
+			'INSERT INTO order_status_history (order_id, old_status, new_status, user_id)
+			 VALUES (:order_id, :old_status, :new_status, :user_id)'
+		);
+		$stmt->execute([
+			'order_id' => $orderId,
+			'old_status' => $oldStatus,
+			'new_status' => $newStatus,
+			'user_id' => $userId,
+		]);
 	}
 
 	public function softDelete(int $id): bool
