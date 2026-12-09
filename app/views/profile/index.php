@@ -1,5 +1,6 @@
 <?php
 $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
+$initial = mb_strtoupper(mb_substr((string) $user['full_name'], 0, 1));
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -31,13 +32,18 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 			</div>
 		<?php endif; ?>
 
-		<section class="card">
-			<h1>Informations personnelles</h1>
-			<p class="subtitle">
-				Votre rôle actuel est <span class="badge"><?= $e((string) $user['role']) ?></span>
-				(seul un administrateur peut modifier les rôles).
-			</p>
+		<section class="page-banner">
+			<div class="page-banner-left">
+				<span class="avatar-circle avatar-lg" aria-hidden="true"><?= $e($initial) ?></span>
+				<div>
+					<h1><?= $e((string) $user['full_name']) ?></h1>
+					<p>Rôle : <span class="badge"><?= $e((string) $user['role']) ?></span> (seul un administrateur peut modifier les rôles).</p>
+				</div>
+			</div>
+		</section>
 
+		<section class="card">
+			<h2>Informations personnelles</h2>
 			<form method="POST" action="/profile" data-prevent-double-submit="1">
 				<input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
 
@@ -90,7 +96,4 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 			</form>
 		</section>
 	</main>
-	<script src="/assets/js/app.js"></script>
-</body>
-</html>
-
+	<?php require __DIR__ . '/../layouts/footer.php'; ?>

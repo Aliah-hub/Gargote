@@ -1,6 +1,7 @@
 <?php
 $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 $canDelete = in_array($userRole ?? '', ['gestionnaire', 'administrateur'], true);
+$initial = mb_strtoupper(mb_substr((string) $customer['full_name'], 0, 1));
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -34,30 +35,33 @@ $canDelete = in_array($userRole ?? '', ['gestionnaire', 'administrateur'], true)
 			</div>
 		<?php endif; ?>
 
-		<section class="card">
-			<div class="page-header">
+		<section class="page-banner">
+			<div class="page-banner-left">
+				<span class="avatar-circle avatar-lg" aria-hidden="true"><?= $e($initial) ?></span>
 				<div>
 					<h1><?= $e((string) $customer['full_name']) ?></h1>
-					<p class="subtitle">Fiche client n°<?= (int) $customer['id'] ?></p>
-				</div>
-				<div class="actions-row">
-					<a href="/clients" class="btn btn-secondary">Retour à la liste</a>
-					<a href="/clients/<?= (int) $customer['id'] ?>/edit" class="btn btn-primary btn-auto">Modifier</a>
-					<?php if ($canDelete): ?>
-						<form
-							method="POST"
-							action="/clients/<?= (int) $customer['id'] ?>/delete"
-							class="inline-form"
-							data-prevent-double-submit="1"
-							data-confirm="Voulez-vous vraiment supprimer ce client ?"
-						>
-							<input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
-							<button type="submit" class="btn btn-danger">Supprimer</button>
-						</form>
-					<?php endif; ?>
+					<p>Fiche client n°<?= (int) $customer['id'] ?> · <?= $e((string) $customer['phone']) ?></p>
 				</div>
 			</div>
+			<div class="actions-row">
+				<a href="/clients" class="btn btn-secondary">Retour à la liste</a>
+				<a href="/clients/<?= (int) $customer['id'] ?>/edit" class="btn btn-primary btn-auto">Modifier</a>
+				<?php if ($canDelete): ?>
+					<form
+						method="POST"
+						action="/clients/<?= (int) $customer['id'] ?>/delete"
+						class="inline-form"
+						data-prevent-double-submit="1"
+						data-confirm="Voulez-vous vraiment supprimer ce client ?"
+					>
+						<input type="hidden" name="csrf_token" value="<?= $e($csrfToken) ?>">
+						<button type="submit" class="btn btn-danger">Supprimer</button>
+					</form>
+				<?php endif; ?>
+			</div>
+		</section>
 
+		<section class="card">
 			<div class="detail-grid">
 				<div class="detail-item">
 					<strong>Téléphone</strong>
@@ -107,12 +111,12 @@ $canDelete = in_array($userRole ?? '', ['gestionnaire', 'administrateur'], true)
 						<tbody>
 							<?php foreach ($orders as $o): ?>
 								<tr>
-									<td><strong><?= $e((string) $o['order_number']) ?></strong></td>
+									<td><a href="/orders/<?= (int) $o['id'] ?>"><strong><?= $e((string) $o['order_number']) ?></strong></a></td>
 									<td><?= $e((string) $o['ordered_at']) ?></td>
 									<td><?= $o['table_label'] ? $e((string) $o['table_label']) : '—' ?></td>
 									<td><?= $e((string) $o['server_name']) ?></td>
-									<td><span class="badge"><?= $e((string) $o['status']) ?></span></td>
-									<td><?= number_format((int) $o['total_ariary'], 0, ',', ' ') ?> Ar</td>
+									<td><span class="badge status-<?= $e((string) $o['status']) ?>"><?= $e((string) $o['status']) ?></span></td>
+									<td><strong><?= number_format((int) $o['total_ariary'], 0, ',', ' ') ?> Ar</strong></td>
 								</tr>
 							<?php endforeach; ?>
 						</tbody>
@@ -121,7 +125,4 @@ $canDelete = in_array($userRole ?? '', ['gestionnaire', 'administrateur'], true)
 			<?php endif; ?>
 		</section>
 	</main>
-	<script src="/assets/js/app.js"></script>
-</body>
-</html>
-
+	<?php require __DIR__ . '/../layouts/footer.php'; ?>

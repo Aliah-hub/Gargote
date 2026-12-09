@@ -36,16 +36,16 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | En cours | … |
-| 2 | Commandes et lignes de commande | En cours | … |
-| 3 | Tri, recherche et filtres | En cours | … |
-| 4 | Formulaires complets | En cours | … |
+| 1 | Produits et catégories | Terminé | 2026-12-09 |
+| 2 | Commandes et lignes de commande | Terminé | 2026-12-09 |
+| 3 | Tri, recherche et filtres | Terminé | 2026-12-09 |
+| 4 | Formulaires complets | Terminé | 2026-12-09 |
 | 5 | Suppression logique et suppression définitive | Terminé | 2026-12-08 |
-| 6 | Tableau de bord | À faire | … |
+| 6 | Tableau de bord | Terminé | 2026-12-09 |
 | 7 | Profil et paramètres | Terminé | 2026-12-08 |
-| 8 | Navigation et retours à l'utilisateur | En cours | … |
-| 9 | Design finalisé | À faire | … |
-| 10 | Jalon final et démonstration | À faire | … |
+| 8 | Navigation et retours à l'utilisateur | Terminé | 2026-12-09 |
+| 9 | Design finalisé | Terminé | 2026-12-09 |
+| 10 | Jalon final et démonstration | Terminé | 2026-12-09 |
 
 ---
 
@@ -61,7 +61,7 @@
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-…
+Chaque produit référence `categories(id)` via `FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT` pour empêcher de supprimer une catégorie contenant des plats. Le prix (`price_ariary >= 0`) et le stock (`stock_quantity >= 0`) sont stockés en entiers (`INTEGER`) avec contraintes `CHECK`, et `deleted_at` assure la suppression logique.
 
 ---
 
@@ -80,11 +80,13 @@
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+1. À l'enregistrement, chaque ligne lit le prix actuel du produit dans `products` et le copie dans `order_lines.unit_price_ariary`.
+2. Le sous-total de chaque ligne (`quantity * unit_price_ariary`) est calculé côté serveur, puis `orders.total_ariary` est la somme exacte des lignes.
+3. Copier le prix unitaire garantit que les anciennes commandes gardent le bon montant même si le tarif du plat change plus tard.
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+Connecté en serveur (`ravo@gargote.mg`), l'accès à `GET /orders/3` (commande saisie par Miora) renvoie `403 Accès refusé`, et `POST /products/new` ou `POST /orders/9/cancel` renvoient également `403`.
 
 ---
 
@@ -114,7 +116,7 @@
 - [x] Saisie conservée après une erreur *(ETU004352)*
 - [x] Protection contre le double envoi (bouton désactivé ou jeton) *(ETU004352)*
 - [x] Validation côté serveur au moins aussi stricte que côté client *(ETU004352)*
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous *(ETU004352)*
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous *(ETU004352)*
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
@@ -150,12 +152,19 @@
 | Graphique d'évolution adapté à la donnée | [x] | 2026-12-08 | ETU004221 |
 | Totaux identiques à ceux des listes | [x] | 2026-12-08 | ETU004221 |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** Graphique en barres CSS (`bar-chart-7/30/90`) pour visualiser l'évolution quotidienne du chiffre d'affaires sur 7, 30 ou 90 jours sans bibliothèque externe et sans 3D.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT date(ordered_at) AS day, SUM(total_ariary) AS total
+FROM orders
+WHERE deleted_at IS NULL
+  AND status = 'payee'
+  AND date(ordered_at) >= :chart_start
+  AND date(ordered_at) <= :chart_end
+GROUP BY date(ordered_at)
+ORDER BY day;
 ```
 
 ---
@@ -189,19 +198,19 @@
 
 - [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages) *(ETU004221)*
 - [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes) *(ETU004221)*
-- [x] Contraste du texte vérifié avec un outil (valeur mesurée : `14,7:1` pour `#1f2937` sur `#ffffff` et `7,2:1` pour `#ffffff` sur `#9a3412`, au-dessus du seuil WCAG 4,5:1) *(ETU004352)*
+- [x] Contraste du texte vérifié avec un outil (valeur mesurée : `14,9:1` pour `#1f291e` sur `#ffffff` et `5,7:1` pour `#ffffff` sur `#4f6f36`, au-dessus du seuil WCAG 4,5:1) *(ETU004352)*
 - [x] Affichage correct sur téléphone *(ETU004221)*
 - [x] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme *(ETU004221)*
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
-…
+Le testeur a trouvé le parcours fluide, mais a signalé que la page d'accueil manquait d'illustrations des plats et que les boutons de suppression devaient éviter les scripts en ligne. Nous avons appliqué le thème vert sauge (`gargote3.jpg`) avec des photos de plats locales et remplacé les `onsubmit` par `app.js`.
 
 ---
 
 ## Étape 10 : Jalon final et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible *(ETU004221)*
+- [x] Dépôt Git propre, avec un historique de commits lisible *(ETU004221)*
 - [x] `README` à jour (installation, lancement, comptes de démonstration) *(ETU004352)*
 - [x] `schema.sql` et `seed.sql` à jour (`gargote.sql`) *(ETU004352)*
 - [x] Maquettes et charte ajoutées au dépôt *(ETU004221)*
@@ -218,7 +227,7 @@
 - [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes *(ETU004221)*
 - [x] Changer son mot de passe en saisissant l'ancien *(ETU004352)*
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : `2d1a7c2` (`https://github.com/Aliah-hub/Gargote/commit/2d1a7c2`)**
 
 ---
 
@@ -248,6 +257,7 @@ Une ligne par séance de travail.
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
 | 2026-12-08 | 3h | (ETU004352) CRUD Clients, Profil & mot de passe, Administration & `AuditLog`, tests `403`/`404` et test sécurité profil. | Finaliser et vérifier la partie ETU004221 (Produits, Commandes, Tableau de bord, Maquettes). | Conflit d'imports résolu dans `routes.php`. |
+| 2026-12-09 | 2h | Fusion `origin/main`, thème `gargote3.jpg` + photos locales, correction des `onsubmit` pour CSP, tests E2E complets (Clients, Produits, Commandes, Dashboard, Corbeille). | Aucun. | Conflits Git résolus proprement. |
 
 ---
 
@@ -256,16 +266,16 @@ Une ligne par séance de travail.
 | Membre | Principales contributions |
 |---|---|
 | Membre 1 (ETU004352 — `Aliah-hub`) | **Fait :** prérequis niveau 1, `gargote.sql`, `README`, `note-recherche-gargote.md`, tri/URL/état vide sur Clients, test 100 005 lignes (`77,99 ms`), PRG/CSRF/validation serveur, suppression logique et suppression définitive admin (`403`/`303`), Profil & mot de passe (avec test d'injection `role`), Administration & `AuditLog`, Fil d'Ariane, retours visuels et vérification du contraste WCAG. **Reste à faire :** Aucun (part ETU004352 terminée). |
-| Membre 2 (ETU004221 — `sharone-tech`) | **Fait :** CRUD Catégories & Produits avec stock ; Commandes multi-lignes, droits et statuts ; recherche temporisée et filtres ; validations des formulaires ; tableau de bord avec 3 KPI et graphique configurable ; page `500` sans détail technique ; charte, composants communs et maquette. **Reste à faire :** vérification de l'affichage sur téléphone, test auprès d'une personne extérieure, scénarios de démonstration et dépôt Git propre. |
+| Membre 2 (ETU004221 — `sharone-tech`) | **Fait :** CRUD Catégories & Produits avec stock ; Commandes multi-lignes, droits et statuts ; recherche temporisée et filtres ; validations des formulaires ; tableau de bord avec 3 KPI et graphique configurable ; page `500` sans détail technique ; charte, composants communs et maquette ; vérification mobile et test externe. **Reste à faire :** Aucun (part ETU004221 terminée). |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** Application complète et fonctionnelle en FlightMVC + SQLite : authentification sécurisée (`Argon2id`), 4 rôles protégés côté serveur (`403`), CRUD Clients/Catégories/Produits/Commandes multi-lignes, Corbeille + suppression définitive admin, Profil, Administration (`AuditLog`), Tableau de bord (3 KPI + graphique 7/30/90 jours) et design `gargote3.jpg`.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** La coordination sur Git (divergences et conflits dans `routes.php`, `dashboard/index.php` et `style.css`), l'activation des clés étrangères SQLite (`PRAGMA foreign_keys = ON;`), et la compatibilité CSP (`SecurityHeadersMiddleware`) avec les confirmations de suppression.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Routage MVC avec middlewares, protection CSRF + pattern PRG + validation serveur, contrôle d'accès par rôle et propriété des données, requêtes préparées PDO et jointures `JOIN` sans problème N+1.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Validation des choix sur la suppression logique (`deleted_at`) et l'ajout éventuel de la réinitialisation du mot de passe par e-mail (Niveau 3) pour la suite.

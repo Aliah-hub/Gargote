@@ -31,15 +31,18 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 			</div>
 		<?php endif; ?>
 
-		<section class="card">
-			<div class="page-header">
+		<section class="page-banner">
+			<div class="page-banner-left">
+				<img class="page-banner-img" src="/assets/images/dish-soup.jpg" alt="Administration des comptes">
 				<div>
 					<h1>Comptes utilisateurs (<?= (int) $total ?>)</h1>
-					<p class="subtitle">Attribuez les rôles et activez ou désactivez les comptes.</p>
+					<p>Attribuez les rôles et activez ou désactivez les comptes de l'équipe.</p>
 				</div>
-				<a href="/admin/logs" class="btn btn-secondary">Voir le journal des actions</a>
 			</div>
+			<a href="/admin/logs" class="btn btn-secondary">Voir le journal des actions</a>
+		</section>
 
+		<section class="card">
 			<form method="GET" action="/admin/users" class="filter-bar">
 				<div class="form-group">
 					<label for="q">Rechercher (nom ou e-mail)</label>
@@ -60,19 +63,25 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 					<table>
 						<thead>
 							<tr>
-								<th>Nom</th>
+								<th>Utilisateur</th>
 								<th>E-mail</th>
 								<th>Rôle &amp; État</th>
 							</tr>
 						</thead>
 						<tbody>
 							<?php foreach ($users as $u): ?>
+								<?php $initial = mb_strtoupper(mb_substr((string) $u['full_name'], 0, 1)); ?>
 								<tr>
 									<td>
-										<strong><?= $e((string) $u['full_name']) ?></strong>
-										<?php if ((int) $u['id'] === (int) $currentUserId): ?>
-											<span class="badge">Vous</span>
-										<?php endif; ?>
+										<div class="user-cell">
+											<span class="avatar-circle" aria-hidden="true"><?= $e($initial) ?></span>
+											<div>
+												<strong><?= $e((string) $u['full_name']) ?></strong>
+												<?php if ((int) $u['id'] === (int) $currentUserId): ?>
+													<span class="badge">Vous</span>
+												<?php endif; ?>
+											</div>
+										</div>
 									</td>
 									<td><?= $e((string) $u['email']) ?></td>
 									<td>
@@ -114,7 +123,4 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 			<?php endif; ?>
 		</section>
 	</main>
-	<script src="/assets/js/app.js"></script>
-</body>
-</html>
-
+	<?php require __DIR__ . '/../layouts/footer.php'; ?>

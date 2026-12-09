@@ -10,7 +10,15 @@ $groups = [
 ];
 $isAdmin = ($userRole ?? '') === 'administrateur';
 ?>
-	<section class="page-heading"><div><h1>Corbeille</h1><p>Les éléments restaurés réapparaissent dans leurs listes.</p></div></section>
+	<section class="page-banner">
+		<div class="page-banner-left">
+			<img class="page-banner-img" src="/assets/images/dish-salad.jpg" alt="Corbeille">
+			<div>
+				<h1>Corbeille</h1>
+				<p>Restaurez les éléments supprimés ou supprimez-les définitivement (administrateur).</p>
+			</div>
+		</div>
+	</section>
 	<?php foreach ($groups as $type => [$label, $items]): ?>
 		<section class="card trash-section">
 			<h2><?= $e($label) ?></h2>
@@ -19,7 +27,7 @@ $isAdmin = ($userRole ?? '') === 'administrateur';
 			<?php else: ?>
 				<div class="table-wrap"><table><thead><tr><th>Élément</th><th>Supprimé le</th><th>Actions</th></tr></thead>
 					<tbody><?php foreach ($items as $item): ?><tr>
-						<td><?= $e((string) $item['name']) ?></td><td><?= $e((string) $item['deleted_at']) ?></td>
+						<td><strong><?= $e((string) $item['name']) ?></strong></td><td><?= $e((string) $item['deleted_at']) ?></td>
 						<td>
 							<div class="actions-row">
 								<form method="POST" action="/trash/<?= $e($type) ?>/<?= (int) $item['id'] ?>/restore" class="inline-form" data-prevent-double-submit="1">

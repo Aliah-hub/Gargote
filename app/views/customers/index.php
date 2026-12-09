@@ -42,15 +42,18 @@ $buildUrl = static function (array $extra) use ($search, $sort, $dir, $page): st
 			</div>
 		<?php endif; ?>
 
-		<section class="card">
-			<div class="page-header">
+		<section class="page-banner">
+			<div class="page-banner-left">
+				<img class="page-banner-img" src="/assets/images/hero-dish.jpg" alt="Clients de la gargote">
 				<div>
 					<h1>Clients (<?= (int) $total ?>)</h1>
-					<p class="subtitle">Gérez les clients réguliers de la gargote.</p>
+					<p>Gérez les clients réguliers et leurs coordonnées.</p>
 				</div>
-				<a href="/clients/create" class="btn btn-primary btn-auto">+ Nouveau client</a>
 			</div>
+			<a href="/clients/create" class="btn btn-primary btn-auto">+ Nouveau client</a>
+		</section>
 
+		<section class="card">
 			<form method="GET" action="/clients" class="filter-bar">
 				<div class="form-group">
 					<label for="q">Rechercher (nom, téléphone, e-mail)</label>
@@ -94,7 +97,7 @@ $buildUrl = static function (array $extra) use ($search, $sort, $dir, $page): st
 					<table>
 						<thead>
 							<tr>
-								<th>Nom complet</th>
+								<th>Client</th>
 								<th>Téléphone</th>
 								<th>E-mail</th>
 								<th>Adresse</th>
@@ -103,11 +106,15 @@ $buildUrl = static function (array $extra) use ($search, $sort, $dir, $page): st
 						</thead>
 						<tbody>
 							<?php foreach ($customers as $c): ?>
+								<?php $initial = mb_strtoupper(mb_substr((string) $c['full_name'], 0, 1)); ?>
 								<tr>
 									<td>
-										<a href="/clients/<?= (int) $c['id'] ?>">
-											<strong><?= $e((string) $c['full_name']) ?></strong>
-										</a>
+										<div class="user-cell">
+											<span class="avatar-circle" aria-hidden="true"><?= $e($initial) ?></span>
+											<a href="/clients/<?= (int) $c['id'] ?>">
+												<strong><?= $e((string) $c['full_name']) ?></strong>
+											</a>
+										</div>
 									</td>
 									<td><?= $e((string) $c['phone']) ?></td>
 									<td><?= $c['email'] ? $e((string) $c['email']) : '<span class="badge badge-muted">—</span>' ?></td>
@@ -152,7 +159,4 @@ $buildUrl = static function (array $extra) use ($search, $sort, $dir, $page): st
 			<?php endif; ?>
 		</section>
 	</main>
-	<script src="/assets/js/app.js"></script>
-</body>
-</html>
-
+	<?php require __DIR__ . '/../layouts/footer.php'; ?>

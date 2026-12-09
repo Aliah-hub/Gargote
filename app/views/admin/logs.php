@@ -19,15 +19,18 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 			<span>Journal des actions</span>
 		</nav>
 
-		<section class="card">
-			<div class="page-header">
+		<section class="page-banner">
+			<div class="page-banner-left">
+				<img class="page-banner-img" src="/assets/images/dish-drink.jpg" alt="Journal d'audit">
 				<div>
 					<h1>Journal des actions (<?= (int) $total ?>)</h1>
-					<p class="subtitle">Historique des connexions, modifications et suppressions.</p>
+					<p>Historique des connexions, modifications et suppressions.</p>
 				</div>
-				<a href="/admin/users" class="btn btn-secondary">Retour aux comptes</a>
 			</div>
+			<a href="/admin/users" class="btn btn-secondary">Retour aux comptes</a>
+		</section>
 
+		<section class="card">
 			<form method="GET" action="/admin/logs" class="filter-bar">
 				<div class="form-group">
 					<label for="action">Filtrer par action</label>
@@ -85,6 +88,4 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 			<?php endif; ?>
 		</section>
 	</main>
-</body>
-</html>
-
+	<?php require __DIR__ . '/../layouts/footer.php'; ?>
