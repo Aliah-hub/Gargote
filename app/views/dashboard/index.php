@@ -8,7 +8,7 @@ $maxTotal = max(array_column($chart, 'total') ?: [0]);
 $labelStep = $period >= 90 ? 14 : ($period >= 30 ? 7 : 1);
 $displayRevenue = (int) ($periodRevenue ?? $revenueToday ?? 0);
 ?>
-	<!-- Section Hero (style gargote3.jpg) -->
+
 	<section class="hero-sage">
 		<div>
 			<h1>Partagez la fraîcheur de notre Gargote</h1>
@@ -26,7 +26,6 @@ $displayRevenue = (int) ($periodRevenue ?? $revenueToday ?? 0);
 		</div>
 	</section>
 
-	<!-- 3 Indicateurs clés -->
 	<section class="kpi-grid" aria-label="Indicateurs">
 		<article class="card kpi-card">
 			<span>Commandes aujourd'hui</span>
@@ -42,7 +41,6 @@ $displayRevenue = (int) ($periodRevenue ?? $revenueToday ?? 0);
 		</article>
 	</section>
 
-	<!-- Graphique Chiffre d'affaires avec sélecteur de période -->
 	<section class="card chart-card">
 		<div class="page-heading">
 			<h2>Chiffre d'affaires payé</h2>
@@ -71,7 +69,6 @@ $displayRevenue = (int) ($periodRevenue ?? $revenueToday ?? 0);
 		<?php endif; ?>
 	</section>
 
-	<!-- Section mise en avant (style milieu gargote3.jpg) -->
 	<section class="featured-banner">
 		<img class="dish-circle-sm" src="/assets/images/dish-noodles.jpg" alt="Minesao akoho">
 		<div>
@@ -83,7 +80,6 @@ $displayRevenue = (int) ($periodRevenue ?? $revenueToday ?? 0);
 		<img class="dish-circle-sm" src="/assets/images/dish-salad.jpg" alt="Assiette fraîcheur">
 	</section>
 
-	<!-- Grille 3 cartes (style Team's Choice gargote3.jpg) -->
 	<h2 class="section-title">Nos incontournables à la carte</h2>
 	<section class="dish-grid">
 		<article class="dish-card">

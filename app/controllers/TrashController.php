@@ -90,9 +90,6 @@ class TrashController
 		$this->app->redirect('/trash');
 	}
 
-	/**
-	 * Suppression définitive réservée strictement à l'administrateur (ETU004352).
-	 */
 	public function forceDelete(string $type, string $id): void
 	{
 		if (!AuthMiddleware::requireRole($this->app, ['administrateur'])) {

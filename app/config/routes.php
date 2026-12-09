@@ -15,24 +15,20 @@ use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
 
-/**
- * @var Router $router
- * @var Engine $app
- */
-
 $router->group('', function (Router $router): void {
 
-	// Accueil : redirige selon l'état de connexion
 	$router->get('/', [AuthController::class, 'home']);
 
-	// Authentification (Visiteur)
 	$router->get('/login', [AuthController::class, 'showLogin']);
 	$router->post('/login', [AuthController::class, 'login']);
 	$router->get('/register', [AuthController::class, 'showRegister']);
 	$router->post('/register', [AuthController::class, 'register']);
+	$router->get('/forgot-password', [AuthController::class, 'showForgotPassword']);
+	$router->post('/forgot-password', [AuthController::class, 'forgotPassword']);
+	$router->get('/reset-password', [AuthController::class, 'showResetPassword']);
+	$router->post('/reset-password', [AuthController::class, 'resetPassword']);
 	$router->post('/logout', [AuthController::class, 'logout']);
 
-	// Espace connecté (protégé par AuthMiddleware)
 	$router->group('', function (Router $router): void {
 		$router->get('/dashboard', [DashboardController::class, 'index']);
 
@@ -52,7 +48,6 @@ $router->group('', function (Router $router): void {
 		$router->post('/admin/users/@id/role', [AdminController::class, 'updateUserRole']);
 		$router->get('/admin/logs', [AdminController::class, 'logs']);
 
-		// Clients (ETU004352)
 		$router->get('/clients', [CustomerController::class, 'index']);
 		$router->get('/clients/create', [CustomerController::class, 'showCreate']);
 		$router->post('/clients/create', [CustomerController::class, 'store']);
@@ -61,17 +56,14 @@ $router->group('', function (Router $router): void {
 		$router->post('/clients/@id/edit', [CustomerController::class, 'update']);
 		$router->post('/clients/@id/delete', [CustomerController::class, 'delete']);
 
-		// Profil & mot de passe (ETU004352)
 		$router->get('/profile', [ProfileController::class, 'index']);
 		$router->post('/profile', [ProfileController::class, 'updateProfile']);
 		$router->post('/profile/password', [ProfileController::class, 'updatePassword']);
 
-		// Administration & Journal (ETU004352)
 		$router->get('/admin/users', [AdminController::class, 'users']);
 		$router->post('/admin/users/@id/role', [AdminController::class, 'updateUserRole']);
 		$router->get('/admin/logs', [AdminController::class, 'logs']);
 
-		// Catégories (ETU004221)
 		$router->get('/categories', [CatalogController::class, 'categories']);
 		$router->get('/categories/new', [CatalogController::class, 'categoryForm']);
 		$router->post('/categories/new', [CatalogController::class, 'saveCategory']);
@@ -81,7 +73,6 @@ $router->group('', function (Router $router): void {
 		$router->post('/categories/@id', [CatalogController::class, 'saveCategory']);
 		$router->post('/categories/@id/delete', [CatalogController::class, 'deleteCategory']);
 
-		// Produits (ETU004221)
 		$router->get('/products', [CatalogController::class, 'products']);
 		$router->get('/products/new', [CatalogController::class, 'productForm']);
 		$router->post('/products/new', [CatalogController::class, 'saveProduct']);
@@ -92,7 +83,6 @@ $router->group('', function (Router $router): void {
 		$router->post('/products/@id', [CatalogController::class, 'saveProduct']);
 		$router->post('/products/@id/delete', [CatalogController::class, 'deleteProduct']);
 
-		// Commandes (ETU004221)
 		$router->get('/orders', [OrderController::class, 'index']);
 		$router->get('/orders/new', [OrderController::class, 'form']);
 		$router->post('/orders/new', [OrderController::class, 'save']);
@@ -105,7 +95,6 @@ $router->group('', function (Router $router): void {
 		$router->post('/orders/@id/cancel', [OrderController::class, 'cancel']);
 		$router->post('/orders/@id/delete', [OrderController::class, 'delete']);
 
-		// Corbeille (ETU004221 + suppression définitive admin ETU004352)
 		$router->get('/trash', [TrashController::class, 'index']);
 		$router->post('/trash/@type/@id/restore', [TrashController::class, 'restore']);
 		$router->post('/trash/@type/@id/force-delete', [TrashController::class, 'forceDelete']);

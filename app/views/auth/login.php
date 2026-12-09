@@ -70,7 +70,7 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 				</form>
 
 				<p class="auth-footer">
-					Pas encore de compte ? <a href="/register">Créer un compte</a>
+					<a href="/forgot-password">Mot de passe oublié ?</a> · <a href="/register">Créer un compte</a>
 				</p>
 			</section>
 		</div>

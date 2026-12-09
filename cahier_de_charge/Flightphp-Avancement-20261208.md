@@ -237,8 +237,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| Préparation & SQL | Antigravity | Création de la doc Markdown et de `gargote.sql` | Exécution de `sqlite3` + `PRAGMA foreign_key_check` | Textes simplifiés et alignés sur la structure `my-project` |
-| Auth & Clients (ETU004352) | Antigravity | Squelette FlightMVC, connexion `Argon2id`, CRUD Clients, Profil, Admin | Tests `curl` des codes `200`/`303`/`403`/`404` et test d'injection `role` | Suppression des `use` en double dans `routes.php` après fusion |
+| Conception & SQL | Claude | Idée de conception du modèle de données SQLite (`gargote.sql`) et organisation FlightMVC | Exécution de `sqlite3` + `PRAGMA foreign_key_check` | Textes simplifiés et alignés sur la structure `my-project` du cours |
+| Correction d'erreurs & Sécurité | Claude | Correction des conflits Git (`routes.php`, `dashboard`, `style.css`), correction des `onsubmit` bloqués par CSP et du décalage horaire sur les KPI | Tests `curl` des codes `200`/`303`/`403`/`404`/`422` et test d'injection `role` | Suppression des `use` en double dans `routes.php` et ajout des commandes du jour dans `gargote.sql` |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

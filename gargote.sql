@@ -7,6 +7,7 @@
 PRAGMA foreign_keys = ON;
 
 -- Suppression préalable dans l'ordre inverse des dépendances
+DROP TABLE IF EXISTS password_reset_requests;
 DROP TABLE IF EXISTS audit_logs;
 DROP TABLE IF EXISTS order_lines;
 DROP TABLE IF EXISTS orders;
@@ -128,6 +129,16 @@ CREATE TABLE audit_logs (
 );
 
 -- ============================================================================
+-- 8. Table de limitation des demandes de réinitialisation (Niveau 3)
+-- ============================================================================
+CREATE TABLE password_reset_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL,
+    ip_address TEXT NULL,
+    requested_at TEXT NOT NULL
+);
+
+-- ============================================================================
 -- Index pour les recherches, tris, filtres et jointures côté serveur
 -- ============================================================================
 CREATE INDEX idx_users_role ON users(role);
@@ -154,6 +165,7 @@ CREATE INDEX idx_order_lines_product ON order_lines(product_id);
 
 CREATE INDEX idx_audit_logs_user ON audit_logs(user_id);
 CREATE INDEX idx_audit_logs_created ON audit_logs(created_at);
+CREATE INDEX idx_password_reset_email_date ON password_reset_requests(email, requested_at);
 
 -- ============================================================================
 -- Jeu de données de démonstration

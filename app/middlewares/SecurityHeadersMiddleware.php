@@ -14,7 +14,7 @@ class SecurityHeadersMiddleware
 	{
 		$this->app = $app;
 	}
-	
+
 	public function before(array $params): void
 	{
 		$nonce = $this->app->get('csp_nonce');

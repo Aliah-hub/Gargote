@@ -218,5 +218,195 @@ class AuthController
 		Flash::set('success', 'Vous êtes déconnecté.');
 		$this->app->redirect('/login');
 	}
+
+	public function showForgotPassword(): void
+	{
+		if (!empty($_SESSION['user_id'])) {
+			$this->app->redirect('/dashboard');
+			return;
+		}
+
+		$this->app->render('auth/forgot-password', [
+			'title' => 'Mot de passe oublié — Gargote',
+			'csrfToken' => Csrf::token(),
+			'error' => Flash::get('error'),
+			'success' => Flash::get('success'),
+			'oldEmail' => Flash::old('email'),
+		]);
+		Flash::clearOld();
+	}
+
+	public function forgotPassword(): void
+	{
+		$request = $this->app->request();
+		if (!Csrf::verify($request->data['csrf_token'] ?? null)) {
+			Flash::set('error', 'Session expirée. Veuillez réessayer.');
+			$this->app->redirect('/forgot-password');
+			return;
+		}
+
+		$email = strtolower(Validator::clean($request->data['email'] ?? ''));
+		if (!Validator::email($email)) {
+			Flash::setOld(['email' => $email]);
+			Flash::set('error', 'Veuillez saisir une adresse e-mail valide.');
+			$this->app->redirect('/forgot-password');
+			return;
+		}
+
+		$ipAddress = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+		$userModel = new User($this->app->db());
+		$since = date('Y-m-d H:i:s', time() - 900);
+
+		if ($userModel->countRecentResetRequests($email, $ipAddress, $since) >= 3) {
+			Flash::setOld(['email' => $email]);
+			Flash::set('error', 'Trop de demandes de réinitialisation. Patientez 15 minutes avant de réessayer.');
+			$this->app->redirect('/forgot-password');
+			return;
+		}
+
+		$userModel->recordResetRequest($email, $ipAddress);
+		$user = $userModel->findByEmail($email);
+
+		if ($user !== null && (int) $user['is_active'] === 1) {
+			$plainToken = bin2hex(random_bytes(32));
+			$tokenHash = hash('sha256', $plainToken);
+			$expiresAt = date('Y-m-d H:i:s', time() + 1800);
+
+			$userModel->storeResetToken((int) $user['id'], $tokenHash, $expiresAt);
+
+			$logDir = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'log';
+			if (!is_dir($logDir)) {
+				mkdir($logDir, 0775, true);
+			}
+			$resetUrl = '/reset-password?token=' . urlencode($plainToken);
+			$logLine = sprintf(
+				"[%s] TO: %s | EXPIRES: %s | RESET_LINK: %s%s",
+				date('Y-m-d H:i:s'),
+				$email,
+				$expiresAt,
+				$resetUrl,
+				PHP_EOL
+			);
+			file_put_contents($logDir . DIRECTORY_SEPARATOR . 'emails.log', $logLine, FILE_APPEND);
+
+			(new AuditLog($this->app->db()))->log(
+				(int) $user['id'],
+				'PASSWORD_RESET_REQUEST',
+				'user',
+				(int) $user['id'],
+				'Demande de réinitialisation de mot de passe',
+				$ipAddress
+			);
+		}
+
+		Flash::clearOld();
+		Flash::set(
+			'success',
+			'Si cette adresse e-mail correspond à un compte actif, un lien de réinitialisation a été envoyé (simulé dans app/log/emails.log).'
+		);
+		$this->app->redirect('/forgot-password');
+	}
+
+	public function showResetPassword(): void
+	{
+		$plainToken = (string) ($this->app->request()->query['token'] ?? '');
+		$tokenState = $this->validateResetToken($plainToken);
+
+		$this->app->render('auth/reset-password', [
+			'title' => 'Nouveau mot de passe — Gargote',
+			'csrfToken' => Csrf::token(),
+			'token' => $plainToken,
+			'tokenValid' => $tokenState['valid'],
+			'tokenError' => $tokenState['error'],
+			'error' => Flash::get('error'),
+		]);
+	}
+
+	public function resetPassword(): void
+	{
+		$request = $this->app->request();
+		$plainToken = (string) ($request->data['token'] ?? '');
+
+		if (!Csrf::verify($request->data['csrf_token'] ?? null)) {
+			Flash::set('error', 'Session expirée. Veuillez réessayer.');
+			$this->app->redirect('/reset-password?token=' . urlencode($plainToken));
+			return;
+		}
+
+		$tokenState = $this->validateResetToken($plainToken);
+		if (!$tokenState['valid'] || $tokenState['user'] === null) {
+			Flash::set('error', $tokenState['error'] ?? 'Lien invalide.');
+			$this->app->redirect('/reset-password?token=' . urlencode($plainToken));
+			return;
+		}
+
+		$password = (string) ($request->data['password'] ?? '');
+		$passwordConfirm = (string) ($request->data['password_confirm'] ?? '');
+
+		if (!Validator::minLength($password, 8)) {
+			Flash::set('error', 'Le mot de passe doit contenir au moins 8 caractères.');
+			$this->app->redirect('/reset-password?token=' . urlencode($plainToken));
+			return;
+		}
+
+		if ($password !== $passwordConfirm) {
+			Flash::set('error', 'Les deux mots de passe ne correspondent pas.');
+			$this->app->redirect('/reset-password?token=' . urlencode($plainToken));
+			return;
+		}
+
+		$user = $tokenState['user'];
+		$userModel = new User($this->app->db());
+		$userModel->completePasswordReset((int) $user['id'], $password);
+
+		(new AuditLog($this->app->db()))->log(
+			(int) $user['id'],
+			'PASSWORD_RESET_SUCCESS',
+			'user',
+			(int) $user['id'],
+			'Mot de passe réinitialisé via jeton',
+			$_SERVER['REMOTE_ADDR'] ?? null
+		);
+
+		Flash::set('success', 'Votre mot de passe a été réinitialisé. Vous pouvez maintenant vous connecter.');
+		$this->app->redirect('/login');
+	}
+
+	private function validateResetToken(string $plainToken): array
+	{
+		if ($plainToken === '' || strlen($plainToken) !== 64 || !ctype_xdigit($plainToken)) {
+			return [
+				'valid' => false,
+				'user' => null,
+				'error' => 'Ce lien de réinitialisation est invalide ou a déjà été utilisé.',
+			];
+		}
+
+		$tokenHash = hash('sha256', $plainToken);
+		$user = (new User($this->app->db()))->findByResetTokenHash($tokenHash);
+
+		if ($user === null || (int) $user['is_active'] !== 1) {
+			return [
+				'valid' => false,
+				'user' => null,
+				'error' => 'Ce lien de réinitialisation est invalide ou a déjà été utilisé.',
+			];
+		}
+
+		$expiresAt = strtotime((string) ($user['reset_expires_at'] ?? ''));
+		if ($expiresAt === false || $expiresAt < time()) {
+			return [
+				'valid' => false,
+				'user' => null,
+				'error' => 'Ce lien de réinitialisation a expiré. Veuillez faire une nouvelle demande.',
+			];
+		}
+
+		return [
+			'valid' => true,
+			'user' => $user,
+			'error' => null,
+		];
+	}
 }
 

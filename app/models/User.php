@@ -188,5 +188,84 @@ class User
 			'is_active' => $isActive,
 		]);
 	}
+
+	public function countRecentResetRequests(string $email, string $ipAddress, string $sinceDate): int
+	{
+		$stmt = $this->db->prepare(
+			'SELECT COUNT(*)
+			 FROM password_reset_requests
+			 WHERE (email = :email OR ip_address = :ip)
+			   AND requested_at >= :since'
+		);
+		$stmt->execute([
+			'email' => $email,
+			'ip' => $ipAddress,
+			'since' => $sinceDate,
+		]);
+
+		return (int) $stmt->fetchColumn();
+	}
+
+	public function recordResetRequest(string $email, string $ipAddress): void
+	{
+		$stmt = $this->db->prepare(
+			'INSERT INTO password_reset_requests (email, ip_address, requested_at)
+			 VALUES (:email, :ip, :requested_at)'
+		);
+		$stmt->execute([
+			'email' => $email,
+			'ip' => $ipAddress,
+			'requested_at' => date('Y-m-d H:i:s'),
+		]);
+	}
+
+	public function storeResetToken(int $userId, string $tokenHash, string $expiresAt): void
+	{
+		$stmt = $this->db->prepare(
+			"UPDATE users
+			 SET reset_token_hash = :hash,
+				 reset_expires_at = :expires_at,
+				 updated_at = datetime('now')
+			 WHERE id = :id AND deleted_at IS NULL"
+		);
+		$stmt->execute([
+			'id' => $userId,
+			'hash' => $tokenHash,
+			'expires_at' => $expiresAt,
+		]);
+	}
+
+	public function findByResetTokenHash(string $tokenHash): ?array
+	{
+		$stmt = $this->db->prepare(
+			'SELECT id, full_name, email, reset_expires_at, is_active
+			 FROM users
+			 WHERE reset_token_hash = :hash AND deleted_at IS NULL
+			 LIMIT 1'
+		);
+		$stmt->execute(['hash' => $tokenHash]);
+		$row = $stmt->fetch();
+
+		return $row !== false ? $row : null;
+	}
+
+	public function completePasswordReset(int $userId, string $newPlainPassword): void
+	{
+		$algo = defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_BCRYPT;
+		$hash = password_hash($newPlainPassword, $algo);
+
+		$stmt = $this->db->prepare(
+			"UPDATE users
+			 SET password_hash = :password_hash,
+				 reset_token_hash = NULL,
+				 reset_expires_at = NULL,
+				 updated_at = datetime('now')
+			 WHERE id = :id AND deleted_at IS NULL"
+		);
+		$stmt->execute([
+			'id' => $userId,
+			'password_hash' => $hash,
+		]);
+	}
 }
 

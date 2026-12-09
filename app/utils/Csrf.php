@@ -6,7 +6,7 @@ namespace app\utils;
 
 class Csrf
 {
-	
+
 	public static function token(): string
 	{
 		if (empty($_SESSION['csrf_token'])) {

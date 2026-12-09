@@ -15,9 +15,6 @@ class AuditLog
 		$this->db = $db;
 	}
 
-	/**
-	 * Enregistre une action dans le journal d'audit.
-	 */
 	public function log(
 		?int $userId,
 		string $action,
@@ -40,9 +37,6 @@ class AuditLog
 		]);
 	}
 
-	/**
-	 * Retourne une page du journal avec le nom de l'utilisateur (JOIN sans N+1).
-	 */
 	public function paginate(int $page, int $perPage, string $actionFilter = ''): array
 	{
 		$offset = ($page - 1) * $perPage;
@@ -73,9 +67,6 @@ class AuditLog
 		return $stmt->fetchAll();
 	}
 
-	/**
-	 * Compte le nombre total d'entrées du journal.
-	 */
 	public function countFiltered(string $actionFilter = ''): int
 	{
 		if ($actionFilter !== '') {

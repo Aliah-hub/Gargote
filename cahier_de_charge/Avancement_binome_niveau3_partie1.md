@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | À faire | … |
+| 1 | Mot de passe oublié | Terminé | 2026-12-09 |
 | 2 | Vérification de l'adresse e-mail | À faire | … |
 | 3 | Journal des actions sensibles | En cours | … |
 | 4 | Historique des changements de statut des commandes | À faire | … |
@@ -49,23 +49,25 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | ETU004352 |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | ETU004352 |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | ETU004352 |
-| Page de saisie du nouveau mot de passe | [ ] | … | ETU004352 |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | ETU004352 |
-| Message identique que le compte existe ou non | [ ] | … | ETU004352 |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | ETU004352 |
+| Page de demande de réinitialisation | [x] | 2026-12-09 | ETU004352 |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 2026-12-09 | ETU004352 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 2026-12-09 | ETU004352 |
+| Page de saisie du nouveau mot de passe | [x] | 2026-12-09 | ETU004352 |
+| Jeton à usage unique, invalidé après emploi | [x] | 2026-12-09 | ETU004352 |
+| Message identique que le compte existe ou non | [x] | 2026-12-09 | ETU004352 |
+| Limite du nombre de demandes par adresse ou par période | [x] | 2026-12-09 | ETU004352 |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Durée de validité du jeton et raison de ce choix : **30 minutes** (`+1800 s`), assez long pour ouvrir le lien, mais assez court pour limiter le risque si quelqu'un lit l'e-mail plus tard.
+- Jeton stocké en clair ou haché, avec la raison : **Haché en SHA-256** (`users.reset_token_hash`), comme un mot de passe, pour qu'une fuite de la base SQLite ne permette pas d'utiliser les jetons.
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : **Envoi simulé** dans `app/log/emails.log` (adapté au développement local sans serveur SMTP).
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-…
+1. Si un jeton n'expire pas, un vieux lien oublié dans une boîte mail reste une porte d'entrée ouverte des mois plus tard.
+2. S'il n'est pas à usage unique, quelqu'un qui retrouve le lien dans l'historique du navigateur pourrait rechanger le mot de passe après coup.
+3. En le supprimant dès la première utilisation et en le limitant à 30 minutes, on réduit fortement la fenêtre d'attaque.
 
 ---
 
@@ -127,10 +129,10 @@
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | Refusé : « Ce lien de réinitialisation a expiré. Veuillez faire une nouvelle demande. » |
+| Jeton de réinitialisation déjà utilisé | Refusé | Refusé : « Ce lien de réinitialisation est invalide ou a déjà été utilisé. » |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Message identique pour `inconnu@gargote.mg` et `ravo@gargote.mg` |
+| Plusieurs demandes rapprochées | Limite appliquée | Bloquée à la 4e demande en 15 min (« Trop de demandes de réinitialisation... ») |
 | Accès au journal avec un compte non administrateur | Refus (403) | … |
 | Changement de statut non autorisé par un utilisateur | Refus | … |
 
@@ -155,11 +157,11 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Étape 1 (Mot de passe oublié) | Claude | Idée de conception pour le jeton haché SHA-256, la limite de 3 demandes / 15 min et la correction du test de rate limit | Tests `curl` (jeton expiré, réutilisé, adresse inconnue, 4e demande bloquée) | Adaptation de la table `password_reset_requests` et du fuseau `Indian/Antananarivo` |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Lors du premier test en ligne de commande sur la limite de demandes (`curl -L -X POST`), la redirection `303` renvoyait un deuxième `POST` au lieu d'un `GET`, ce qui faussait la vérification ; repéré en vérifiant le compteur en base SQLite puis corrigé en suivant le flux PRG normal.
 
 ---
 

@@ -169,9 +169,6 @@ class Customer
 		return $stmt->execute(['id' => $id]);
 	}
 
-	/**
-	 * Liste des clients dans la corbeille.
-	 */
 	public function trash(): array
 	{
 		return $this->db->query(
@@ -182,9 +179,6 @@ class Customer
 		)->fetchAll();
 	}
 
-	/**
-	 * Restaure un client depuis la corbeille.
-	 */
 	public function restore(int $id): bool
 	{
 		$stmt = $this->db->prepare(
