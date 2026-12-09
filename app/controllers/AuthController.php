@@ -62,6 +62,14 @@ class AuthController
 		$password = (string) ($request->data['password'] ?? '');
 
 		if (!Validator::email($email) || $password === '') {
+			(new AuditLog($this->app->db()))->log(
+				null,
+				'LOGIN_FAILED',
+				'user',
+				null,
+				'Tentative échouée (format e-mail invalide ou mot de passe vide)',
+				$_SERVER['REMOTE_ADDR'] ?? null
+			);
 			Flash::setOld(['email' => $email]);
 			Flash::set('error', 'Email ou mot de passe incorrect.');
 			$this->app->redirect('/login');
@@ -72,6 +80,20 @@ class AuthController
 		$user = $userModel->findByEmail($email);
 
 		if ($user === null || (int) $user['is_active'] !== 1 || !password_verify($password, $user['password_hash'])) {
+			$failedUserId = $user !== null ? (int) $user['id'] : null;
+			$reason = $user === null
+				? 'Compte inexistant : ' . $email
+				: ((int) $user['is_active'] !== 1
+					? 'Compte désactivé : ' . $email
+					: 'Mot de passe incorrect : ' . $email);
+			(new AuditLog($this->app->db()))->log(
+				$failedUserId,
+				'LOGIN_FAILED',
+				'user',
+				$failedUserId,
+				$reason,
+				$_SERVER['REMOTE_ADDR'] ?? null
+			);
 			Flash::setOld(['email' => $email]);
 			Flash::set('error', 'Email ou mot de passe incorrect.');
 			$this->app->redirect('/login');
@@ -79,6 +101,14 @@ class AuthController
 		}
 
 		if ($user['email_verified_at'] === null) {
+			(new AuditLog($this->app->db()))->log(
+				(int) $user['id'],
+				'LOGIN_FAILED',
+				'user',
+				(int) $user['id'],
+				'E-mail non vérifié : ' . $email,
+				$_SERVER['REMOTE_ADDR'] ?? null
+			);
 			Flash::setOld(['email' => $email]);
 			Flash::set('error', 'Votre adresse e-mail doit être vérifiée avant de pouvoir accéder à Gargote.');
 			$this->app->redirect('/login');

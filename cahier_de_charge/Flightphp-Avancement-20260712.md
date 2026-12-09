@@ -120,7 +120,7 @@
 
 Il y a 7 tables dans `MODELE_DONNEES.md` et `gargote.sql` : `users`, `customers`, `categories`, `products`, `orders`, `order_lines` et `audit_logs`. Les prix sont en nombres entiers (`INTEGER`, en Ariary). On utilise `deleted_at` pour cacher les éléments supprimés au lieu de les effacer, et on protège les liens avec `ON DELETE RESTRICT` (et `CASCADE` seulement entre `orders` et `order_lines`).
 
-**Difficultés rencontrées :** Au début, les clés étrangères SQLite n'étaient pas actives par défaut et une suppression en cascade aurait pu effacer des données liées ; on a ajouté `PRAGMA foreign_keys = ON;` dans `services.php` et `gargote.sql`, puis mis `ON DELETE RESTRICT` sur les relations métier.
+**Difficultés rencontrées :** Au début, SQLite ne bloquait pas la suppression d'un client qui avait déjà des commandes. On a activé `PRAGMA foreign_keys = ON;` et bloqué la suppression (`ON DELETE RESTRICT`) pour protéger les anciennes données.
 
 ---
 
@@ -138,7 +138,7 @@ Il y a 7 tables dans `MODELE_DONNEES.md` et `gargote.sql` : `users`, `customers`
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-Architecture FlightMVC (`models/`, `controllers/`, `views/`, `middlewares/`). Requêtes préparées PDO SQLite avec `LIMIT`/`OFFSET`, validation serveur via `Validator`, pattern PRG + jeton CSRF, et pages d'erreurs `404`/`403`/`500` sans détail technique.
+Le code est rangé en dossiers clairs (`models/`, `controllers/`, `views/`, `middlewares/`). Toutes les données envoyées sont vérifiées sur le serveur avant d'aller dans SQLite, les formulaires ont un jeton de sécurité (CSRF), et les pages d'erreur (`404`, `403`, `500`) n'affichent pas de message technique.
 
 ---
 
@@ -201,10 +201,10 @@ Une ligne par séance de travail.
 
 ## Bilan du binôme
 
-**Points réussis :** Le socle FlightMVC + SQLite fonctionne de bout en bout : inscription/connexion sécurisée (`Argon2id`), séparation claire des 4 rôles (`403` côté serveur), CRUD Clients, Produits, Catégories, Commandes multi-lignes, Corbeille, Profil, Administration (`AuditLog`) et Tableau de bord.
+**Points réussis :** Le site fonctionne bien avec SQLite : inscription et connexion sécurisées, 4 rôles bien séparés, gestion des clients, produits, catégories, commandes, corbeille, profil, journal des actions et tableau de bord.
 
-**Difficultés principales du projet :** La coordination sur Git sans écraser `routes.php` ni le menu commun, l'activation des clés étrangères SQLite (`PRAGMA foreign_keys = ON;`), et le blocage CSP des scripts en ligne (`onsubmit`) qui nous a obligés à passer par `app.js`.
+**Difficultés principales du projet :** Ne pas écraser le travail de l'autre sur Git (`routes.php` et le menu), activer les liens entre tables dans SQLite, et déplacer la confirmation de suppression dans `app.js` parce que la sécurité bloquait le code dans le HTML.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Comment une route relie une URL à un contrôleur via des middlewares, pourquoi toute validation et vérification de droits doit être faite côté serveur (CSRF, PRG, `password_verify`), et comment utiliser PDO avec des requêtes préparées et des `JOIN` pour éviter les failles SQL et le problème N+1.
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Comment une adresse du site appelle un contrôleur, pourquoi il faut toujours vérifier les données et les droits sur le serveur, et comment lire/écrire proprement dans SQLite avec PDO sans risque de piratage.
 
-**Points à reprendre avec l'enseignant :** Valider nos choix sur la suppression logique (`deleted_at`) et vérifier si la gestion du mot de passe oublié par e-mail (Niveau 3) est attendue pour la soutenance finale.
+**Points à reprendre avec l'enseignant :** Vérifier si notre façon de cacher les éléments supprimés (`deleted_at`) est bonne, et demander ce qu'il faut montrer exactement à la présentation finale.

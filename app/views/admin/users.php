@@ -39,7 +39,7 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 					<p>Attribuez les rôles et activez ou désactivez les comptes de l'équipe.</p>
 				</div>
 			</div>
-			<a href="/admin/logs" class="btn btn-secondary">Voir le journal des actions</a>
+			<a href="/admin/journal" class="btn btn-secondary">Voir le journal des actions</a>
 		</section>
 
 		<section class="card">

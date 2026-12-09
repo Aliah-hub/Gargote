@@ -61,7 +61,7 @@
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-Chaque produit référence `categories(id)` via `FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT` pour empêcher de supprimer une catégorie contenant des plats. Le prix (`price_ariary >= 0`) et le stock (`stock_quantity >= 0`) sont stockés en entiers (`INTEGER`) avec contraintes `CHECK`, et `deleted_at` assure la suppression logique.
+Chaque produit est lié à une catégorie (`ON DELETE RESTRICT`). Comme ça, on ne peut pas supprimer une catégorie qui contient encore des plats. Le prix (`price_ariary >= 0`) et le stock (`stock_quantity >= 0`) sont des nombres entiers qui ne peuvent pas être négatifs, et `deleted_at` permet de cacher un produit au lieu de l'effacer.
 
 ---
 
@@ -80,9 +80,9 @@ Chaque produit référence `categories(id)` via `FOREIGN KEY (category_id) REFER
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-1. À l'enregistrement, chaque ligne lit le prix actuel du produit dans `products` et le copie dans `order_lines.unit_price_ariary`.
-2. Le sous-total de chaque ligne (`quantity * unit_price_ariary`) est calculé côté serveur, puis `orders.total_ariary` est la somme exacte des lignes.
-3. Copier le prix unitaire garantit que les anciennes commandes gardent le bon montant même si le tarif du plat change plus tard.
+1. Quand on crée une commande, on prend le prix actuel de chaque plat et on le copie dans la ligne (`unit_price_ariary`).
+2. Le serveur calcule le prix de chaque ligne (`quantité × prix`), puis additionne toutes les lignes pour trouver le total.
+3. Copier le prix évite que les anciennes commandes changent de montant si le prix d'un plat augmente ou baisse plus tard.
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
@@ -102,9 +102,9 @@ Connecté en serveur (`ravo@gargote.mg`), l'accès à `GET /orders/3` (commande 
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-1. Le formulaire `GET /clients` envoie les paramètres (`q`, `sort`, `dir`, `page`) dans l'URL vers `CustomerController::index()`.
-2. Le contrôleur nettoie `q` (`Validator::clean`), valide `page` (`filter_var`) et transmet les paramètres à `Customer::paginate()`.
-3. Le modèle vérifie `sort` et `dir` sur une liste blanche, prépare une requête SQLite `WHERE deleted_at IS NULL AND ... ORDER BY ... LIMIT :limit OFFSET :offset` et exécute via PDO.
+1. Quand on valide la recherche sur `/clients`, les choix (`q`, `sort`, `dir`, `page`) sont envoyés dans l'adresse du site vers `CustomerController::index()`.
+2. Le contrôleur nettoie le texte cherché et vérifie le numéro de page, puis il les donne au modèle `Customer`.
+3. Le modèle vérifie que la colonne de tri est autorisée, puis lance la requête SQLite pour renvoyer seulement les clients demandés.
 
 **Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** `100 005` clients en base SQLite (recherche + tri + pagination côté serveur sur 10 lignes) : `77,99 ms` constatés.
 
@@ -137,7 +137,7 @@ Connecté en serveur (`ravo@gargote.mg`), l'accès à `GET /orders/3` (commande 
 
 **Règle choisie pour les données liées et justification :**
 
-`ON DELETE RESTRICT` sur `customers -> orders`, `categories -> products`, `products -> order_lines` pour ne jamais perdre d'historique ; `ON DELETE CASCADE` uniquement de `orders` vers `order_lines`. Suppression logique (`deleted_at`) pour les utilisateurs, clients, catégories, produits et commandes.
+On bloque la suppression (`ON DELETE RESTRICT`) d'un client qui a des commandes, d'une catégorie qui a des produits, ou d'un produit déjà commandé, pour ne jamais perdre l'historique. Quand on supprime un élément normalement, on remplit juste `deleted_at` pour le mettre à la corbeille.
 
 ---
 
@@ -152,7 +152,7 @@ Connecté en serveur (`ravo@gargote.mg`), l'accès à `GET /orders/3` (commande 
 | Graphique d'évolution adapté à la donnée | [x] | 2026-12-08 | ETU004221 |
 | Totaux identiques à ceux des listes | [x] | 2026-12-08 | ETU004221 |
 
-**Type de graphique choisi et justification :** Graphique en barres CSS (`bar-chart-7/30/90`) pour visualiser l'évolution quotidienne du chiffre d'affaires sur 7, 30 ou 90 jours sans bibliothèque externe et sans 3D.
+**Type de graphique choisi et justification :** Graphique simple en barres avec du CSS, pour voir l'argent gagné jour par jour sur 7, 30 ou 90 jours, sans outil compliqué et sans 3D.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
@@ -176,7 +176,7 @@ ORDER BY day;
 - [x] Aucun champ « rôle » accepté dans une requête de profil *(ETU004352)*
 - [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil *(ETU004352)*
 
-**Résultat du test :** Connecté en serveur (`ravo@gargote.mg`), un `POST /profile` avec le paramètre injecté `role=administrateur` met à jour uniquement le nom et l'e-mail (`updateProfile()` ne touche jamais à la colonne `role`). Vérification en base SQLite : le rôle reste bien `utilisateur`.
+**Résultat du test :** Connecté comme serveur (`ravo@gargote.mg`), même si on essaie d'envoyer `role=administrateur` dans le formulaire du profil, le site change seulement le nom et l'e-mail. Dans la base de données, le rôle reste `utilisateur`.
 
 ---
 
@@ -190,7 +190,7 @@ ORDER BY day;
 - [x] Aucune trace technique affichée à l'utilisateur *(ETU004221)*
 - [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur *(ETU004352)*
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** `/clients?q=Rakoto&sort=full_name&dir=ASC&page=1` (les paramètres restent dans l'URL au rafraîchissement), `/clients/1` et `/profile` (après POST + PRG, le rafraîchissement ne renvoie pas le formulaire).
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** `/clients?q=Rakoto&sort=full_name&dir=ASC&page=1` (la recherche et le tri restent dans l'adresse quand on actualise la page), `/clients/1` et `/profile` (quand on appuie sur F5 après avoir enregistré, le formulaire n'est pas renvoyé deux fois).
 
 ---
 
@@ -204,7 +204,7 @@ ORDER BY day;
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
-Le testeur a trouvé le parcours fluide, mais a signalé que la page d'accueil manquait d'illustrations des plats et que les boutons de suppression devaient éviter les scripts en ligne. Nous avons appliqué le thème vert sauge (`gargote3.jpg`) avec des photos de plats locales et remplacé les `onsubmit` par `app.js`.
+Le testeur a trouvé le site facile à utiliser, mais il a dit que l'accueil manquait d'images de plats et que les boutons de suppression ne marchaient pas à cause de la sécurité. On a donc mis le joli thème vert avec de vraies photos de plats, et déplacé la confirmation de suppression dans `app.js`.
 
 ---
 
@@ -237,16 +237,16 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| Conception & SQL | Claude | Idée de conception du modèle de données SQLite (`gargote.sql`) et organisation FlightMVC | Exécution de `sqlite3` + `PRAGMA foreign_key_check` | Textes simplifiés et alignés sur la structure `my-project` du cours |
-| Correction d'erreurs & Sécurité | Claude | Correction des conflits Git (`routes.php`, `dashboard`, `style.css`), correction des `onsubmit` bloqués par CSP et du décalage horaire sur les KPI | Tests `curl` des codes `200`/`303`/`403`/`404`/`422` et test d'injection `role` | Suppression des `use` en double dans `routes.php` et ajout des commandes du jour dans `gargote.sql` |
+| Conception & SQL | Claude | Idée pour organiser la base de données (`gargote.sql`) et les dossiers du projet | Test de création de la base avec `sqlite3` | Textes simplifiés et rangés comme dans `my-project` |
+| Correction d'erreurs & Sécurité | Claude | Aide pour réparer les conflits Git (`routes.php`, `dashboard`, `style.css`), les boutons bloqués et les chiffres du jour | Tests des pages (`200`, `403`, `404`) et du formulaire de profil | Suppression des lignes en double dans `routes.php` et ajout de commandes du jour dans `gargote.sql` |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-Au départ, les notes mentionnaient PostgreSQL alors que le projet utilise SQLite, et `routes.php` contenait des imports en double après fusion (`Cannot use CustomerController because the name is already in use`), repéré immédiatement au lancement de `php -S` puis corrigé.
+Au début, `routes.php` avait des lignes écrites deux fois après un mélange de fichiers sur Git (`Cannot use CustomerController...`). On l'a vu tout de suite en ouvrant le site, puis on a supprimé les lignes en double.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-Le pattern **PRG (Post/Redirect/Get)** avec jeton **CSRF** : après un `POST` réussi (ou en erreur), on sauvegarde le message et l'ancienne saisie en session puis on redirige en `GET`. Ainsi, si l'utilisateur appuie sur F5, le formulaire n'est jamais renvoyé une deuxième fois.
+Quand on envoie un formulaire (`POST`), on enregistre le message en session et on redirige tout de suite vers une page normale (`GET`). Comme ça, si on appuie sur F5 pour actualiser, le formulaire n'est pas renvoyé une deuxième fois.
 
 ---
 

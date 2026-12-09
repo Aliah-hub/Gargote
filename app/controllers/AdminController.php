@@ -127,19 +127,30 @@ class AdminController
 
 		$request = $this->app->request();
 		$actionFilter = Validator::clean($request->query['action'] ?? '');
+		$userFilter = Validator::clean($request->query['user_id'] ?? '');
+		$dateFrom = Validator::clean($request->query['date_from'] ?? '');
+		$dateTo = Validator::clean($request->query['date_to'] ?? '');
+
+		if ($dateFrom !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateFrom) !== 1) {
+			$dateFrom = '';
+		}
+		if ($dateTo !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateTo) !== 1) {
+			$dateTo = '';
+		}
+
 		$page = filter_var($request->query['page'] ?? 1, FILTER_VALIDATE_INT);
 		if ($page === false || $page < 1) {
 			$page = 1;
 		}
 
 		$logModel = new AuditLog($this->app->db());
-		$total = $logModel->countFiltered($actionFilter);
+		$total = $logModel->countFiltered($actionFilter, $userFilter, $dateFrom, $dateTo);
 		$totalPages = max(1, (int) ceil($total / self::PER_PAGE));
 		if ($page > $totalPages) {
 			$page = $totalPages;
 		}
 
-		$logs = $logModel->paginate($page, self::PER_PAGE, $actionFilter);
+		$logs = $logModel->paginate($page, self::PER_PAGE, $actionFilter, $userFilter, $dateFrom, $dateTo);
 
 		$this->app->render('admin/logs', [
 			'title' => 'Journal des actions — Gargote',
@@ -151,6 +162,11 @@ class AdminController
 			'page' => $page,
 			'totalPages' => $totalPages,
 			'actionFilter' => $actionFilter,
+			'userFilter' => $userFilter,
+			'dateFrom' => $dateFrom,
+			'dateTo' => $dateTo,
+			'usersList' => $logModel->getFilterUsers(),
+			'actionsList' => $logModel->getDistinctActions(),
 			'csrfToken' => Csrf::token(),
 		]);
 	}

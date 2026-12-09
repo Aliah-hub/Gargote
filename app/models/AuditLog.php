@@ -37,16 +37,16 @@ class AuditLog
 		]);
 	}
 
-	public function paginate(int $page, int $perPage, string $actionFilter = ''): array
-	{
+	public function paginate(
+		int $page,
+		int $perPage,
+		string $actionFilter = '',
+		string $userFilter = '',
+		string $dateFrom = '',
+		string $dateTo = ''
+	): array {
 		$offset = ($page - 1) * $perPage;
-		$where = '';
-		$params = [];
-
-		if ($actionFilter !== '') {
-			$where = 'WHERE a.action LIKE :action';
-			$params['action'] = '%' . $actionFilter . '%';
-		}
+		[$where, $params] = $this->buildFilters($actionFilter, $userFilter, $dateFrom, $dateTo);
 
 		$sql = "SELECT a.id, a.action, a.entity_type, a.entity_id, a.details, a.ip_address, a.created_at,
 					   u.full_name AS user_name, u.email AS user_email
@@ -58,7 +58,8 @@ class AuditLog
 
 		$stmt = $this->db->prepare($sql);
 		foreach ($params as $key => $val) {
-			$stmt->bindValue(':' . $key, $val, PDO::PARAM_STR);
+			$type = is_int($val) ? PDO::PARAM_INT : PDO::PARAM_STR;
+			$stmt->bindValue(':' . $key, $val, $type);
 		}
 		$stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
 		$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
@@ -67,16 +68,64 @@ class AuditLog
 		return $stmt->fetchAll();
 	}
 
-	public function countFiltered(string $actionFilter = ''): int
+	public function countFiltered(
+		string $actionFilter = '',
+		string $userFilter = '',
+		string $dateFrom = '',
+		string $dateTo = ''
+	): int {
+		[$where, $params] = $this->buildFilters($actionFilter, $userFilter, $dateFrom, $dateTo);
+		$stmt = $this->db->prepare("SELECT COUNT(*) FROM audit_logs a {$where}");
+		$stmt->execute($params);
+
+		return (int) $stmt->fetchColumn();
+	}
+
+	public function getFilterUsers(): array
 	{
+		$stmt = $this->db->query('SELECT id, full_name, email FROM users ORDER BY full_name ASC');
+		return $stmt->fetchAll();
+	}
+
+	public function getDistinctActions(): array
+	{
+		$stmt = $this->db->query('SELECT DISTINCT action FROM audit_logs ORDER BY action ASC');
+		return $stmt->fetchAll(PDO::FETCH_COLUMN);
+	}
+
+	private function buildFilters(
+		string $actionFilter,
+		string $userFilter,
+		string $dateFrom,
+		string $dateTo
+	): array {
+		$conditions = [];
+		$params = [];
+
 		if ($actionFilter !== '') {
-			$stmt = $this->db->prepare('SELECT COUNT(*) FROM audit_logs WHERE action LIKE :action');
-			$stmt->execute(['action' => '%' . $actionFilter . '%']);
-			return (int) $stmt->fetchColumn();
+			$conditions[] = 'a.action LIKE :action';
+			$params['action'] = '%' . $actionFilter . '%';
 		}
 
-		$stmt = $this->db->query('SELECT COUNT(*) FROM audit_logs');
-		return (int) $stmt->fetchColumn();
+		if ($userFilter === 'system') {
+			$conditions[] = 'a.user_id IS NULL';
+		} elseif ($userFilter !== '' && ctype_digit($userFilter)) {
+			$conditions[] = 'a.user_id = :user_id';
+			$params['user_id'] = (int) $userFilter;
+		}
+
+		if ($dateFrom !== '') {
+			$conditions[] = 'DATE(a.created_at) >= :date_from';
+			$params['date_from'] = $dateFrom;
+		}
+
+		if ($dateTo !== '') {
+			$conditions[] = 'DATE(a.created_at) <= :date_to';
+			$params['date_to'] = $dateTo;
+		}
+
+		$where = empty($conditions) ? '' : 'WHERE ' . implode(' AND ', $conditions);
+		return [$where, $params];
 	}
 }
 

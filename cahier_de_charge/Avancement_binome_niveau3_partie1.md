@@ -37,8 +37,8 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 2026-12-09 |
-| 2 | Vérification de l'adresse e-mail | À faire | … |
-| 3 | Journal des actions sensibles | En cours | … |
+| 2 | Vérification de l'adresse e-mail | Terminé | 2026-12-09 |
+| 3 | Journal des actions sensibles | Terminé | 2026-12-09 |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
 | 6 | Jalon de la partie 1 | À faire | … |
@@ -59,15 +59,15 @@
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : **30 minutes** (`+1800 s`), assez long pour ouvrir le lien, mais assez court pour limiter le risque si quelqu'un lit l'e-mail plus tard.
-- Jeton stocké en clair ou haché, avec la raison : **Haché en SHA-256** (`users.reset_token_hash`), comme un mot de passe, pour qu'une fuite de la base SQLite ne permette pas d'utiliser les jetons.
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : **Envoi simulé** dans `app/log/emails.log` (adapté au développement local sans serveur SMTP).
+- Durée de validité du jeton et raison de ce choix : **30 minutes**, c'est assez long pour ouvrir le lien et changer le mot de passe, mais assez court pour éviter qu'un vieux lien reste dangereux.
+- Jeton stocké en clair ou haché, avec la raison : **Haché** dans la base (`reset_token_hash`), comme un mot de passe. Si quelqu'un lit la base de données, il ne peut pas utiliser le lien.
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : **Envoi simulé** dans le fichier `app/log/emails.log`, parce qu'on travaille en local sans serveur d'e-mails.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-1. Si un jeton n'expire pas, un vieux lien oublié dans une boîte mail reste une porte d'entrée ouverte des mois plus tard.
-2. S'il n'est pas à usage unique, quelqu'un qui retrouve le lien dans l'historique du navigateur pourrait rechanger le mot de passe après coup.
-3. En le supprimant dès la première utilisation et en le limitant à 30 minutes, on réduit fortement la fenêtre d'attaque.
+1. S'il n'expire pas, quelqu'un qui ouvre une vieille boîte mail des mois plus tard peut encore changer le mot de passe.
+2. S'il sert plusieurs fois, quelqu'un qui retrouve le lien dans l'historique du navigateur peut rechanger le mot de passe après coup.
+3. En le bloquant après 30 minutes et dès la première utilisation, le lien ne peut plus être réutilisé par erreur ou par quelqu'un d'autre.
 
 ---
 
@@ -93,18 +93,22 @@ Avant vérification, l'utilisateur ne peut pas ouvrir une session : la connexion
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Table `AuditLog` ajoutée au schéma | [x] | 2026-12-07 | ETU004352 |
-| Connexions échouées enregistrées | [ ] | … | ETU004352 |
+| Connexions échouées enregistrées | [x] | 2026-12-09 | ETU004352 |
 | Suppressions (logiques et définitives) enregistrées | [x] | 2026-12-08 | ETU004352 |
 | Changements de rôle enregistrés | [x] | 2026-12-08 | ETU004352 |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | ETU004352 |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | ETU004352 |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 2026-12-09 | ETU004352 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 2026-12-09 | ETU004352 |
 | Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 2026-12-08 | ETU004352 |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| `LOGIN_SUCCESS` / `LOGIN_FAILED` | Voir qui s'est connecté et repérer si quelqu'un essaie de deviner un mot de passe (sans jamais écrire le mot de passe). |
+| `REGISTER` / `EMAIL_VERIFIED` | Savoir quand un nouveau compte est créé et quand son e-mail est confirmé. |
+| `PASSWORD_RESET_REQUEST` / `PASSWORD_RESET` / `PASSWORD_CHANGE` | Savoir quand un mot de passe a été changé ou réinitialisé. |
+| `ROLE_CHANGE` | Savoir qui a changé le rôle d'un compte (par exemple passer quelqu'un administrateur). |
+| `CUSTOMER_DELETE` / `TRASH_RESTORE` / `TRASH_FORCE_DELETE` | Garder une trace quand une donnée est mise à la corbeille, restaurée ou supprimée pour de bon. |
 
 ---
 
@@ -133,7 +137,7 @@ Avant vérification, l'utilisateur ne peut pas ouvrir une session : la connexion
 | Jeton de réinitialisation déjà utilisé | Refusé | Refusé : « Ce lien de réinitialisation est invalide ou a déjà été utilisé. » |
 | Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Message identique pour `inconnu@gargote.mg` et `ravo@gargote.mg` |
 | Plusieurs demandes rapprochées | Limite appliquée | Bloquée à la 4e demande en 15 min (« Trop de demandes de réinitialisation... ») |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
+| Accès au journal avec un compte non administrateur | Refus (403) | Refusé (page 403 « Accès refusé ») avec le compte `ravo@gargote.mg` |
 | Changement de statut non autorisé par un utilisateur | Refus | … |
 
 **Autres tests réalisés :** …
@@ -157,11 +161,12 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| Étape 1 (Mot de passe oublié) | Claude | Idée de conception pour le jeton haché SHA-256, la limite de 3 demandes / 15 min et la correction du test de rate limit | Tests `curl` (jeton expiré, réutilisé, adresse inconnue, 4e demande bloquée) | Adaptation de la table `password_reset_requests` et du fuseau `Indian/Antananarivo` |
+| Étape 1 (Mot de passe oublié) | Claude | Idée pour cacher le jeton dans la base et limiter à 3 demandes en 15 minutes | Tests sur le site (lien expiré, lien déjà utilisé, e-mail inconnu, 4e demande bloquée) | Ajout de la table `password_reset_requests` et réglage de l'heure locale |
+| Étape 3 (Journal des actions) | Claude | Idée pour filtrer le journal (par action, utilisateur et date) et noter les connexions ratées | Tests sur `/admin/journal` (refus 403 pour un serveur, affichage et filtres pour l'admin) | Ajout du choix « Système (non connecté) » dans le filtre utilisateur |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-Lors du premier test en ligne de commande sur la limite de demandes (`curl -L -X POST`), la redirection `303` renvoyait un deuxième `POST` au lieu d'un `GET`, ce qui faussait la vérification ; repéré en vérifiant le compteur en base SQLite puis corrigé en suivant le flux PRG normal.
+Pendant le test pour limiter les demandes de mot de passe, la commande de test envoyait deux fois le formulaire au lieu d'afficher la page suivante. On l'a vu en regardant le nombre de lignes ajoutées dans la base de données, puis on a corrigé le test pour suivre la redirection normale.
 
 ---
 

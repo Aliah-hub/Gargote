@@ -31,14 +31,39 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 		</section>
 
 		<section class="card">
-			<form method="GET" action="/admin/logs" class="filter-bar">
+			<form method="GET" action="/admin/journal" class="filter-bar">
 				<div class="form-group">
-					<label for="action">Filtrer par action</label>
-					<input type="text" id="action" name="action" value="<?= $e($actionFilter) ?>" placeholder="Ex : CUSTOMER_CREATE ou LOGIN">
+					<label for="action">Action</label>
+					<input type="text" id="action" name="action" list="actions-list" value="<?= $e($actionFilter) ?>" placeholder="Ex : LOGIN_FAILED">
+					<datalist id="actions-list">
+						<?php foreach ($actionsList as $act): ?>
+							<option value="<?= $e((string) $act) ?>"></option>
+						<?php endforeach; ?>
+					</datalist>
+				</div>
+				<div class="form-group">
+					<label for="user_id">Utilisateur</label>
+					<select id="user_id" name="user_id">
+						<option value="">Tous</option>
+						<option value="system" <?= $userFilter === 'system' ? 'selected' : '' ?>>Système (non connecté)</option>
+						<?php foreach ($usersList as $u): ?>
+							<option value="<?= (int) $u['id'] ?>" <?= $userFilter === (string) $u['id'] ? 'selected' : '' ?>>
+								<?= $e((string) $u['full_name']) ?> (<?= $e((string) $u['email']) ?>)
+							</option>
+						<?php endforeach; ?>
+					</select>
+				</div>
+				<div class="form-group">
+					<label for="date_from">Du</label>
+					<input type="date" id="date_from" name="date_from" value="<?= $e($dateFrom) ?>">
+				</div>
+				<div class="form-group">
+					<label for="date_to">Au</label>
+					<input type="date" id="date_to" name="date_to" value="<?= $e($dateTo) ?>">
 				</div>
 				<button type="submit" class="btn btn-secondary">Filtrer</button>
-				<?php if ($actionFilter !== ''): ?>
-					<a href="/admin/logs" class="btn btn-secondary">Réinitialiser</a>
+				<?php if ($actionFilter !== '' || $userFilter !== '' || $dateFrom !== '' || $dateTo !== ''): ?>
+					<a href="/admin/journal" class="btn btn-secondary">Réinitialiser</a>
 				<?php endif; ?>
 			</form>
 
@@ -55,6 +80,7 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 								<th>Utilisateur</th>
 								<th>Action</th>
 								<th>Cible</th>
+								<th>Adresse IP</th>
 								<th>Détails</th>
 							</tr>
 						</thead>
@@ -65,6 +91,7 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 									<td><?= $log['user_name'] ? $e((string) $log['user_name']) : 'Système' ?></td>
 									<td><span class="badge"><?= $e((string) $log['action']) ?></span></td>
 									<td><?= $e((string) $log['entity_type']) ?><?= $log['entity_id'] !== null ? ' #' . (int) $log['entity_id'] : '' ?></td>
+									<td><?= $log['ip_address'] ? $e((string) $log['ip_address']) : '—' ?></td>
 									<td><?= $log['details'] ? $e((string) $log['details']) : '—' ?></td>
 								</tr>
 							<?php endforeach; ?>
@@ -73,14 +100,22 @@ $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 				</div>
 
 				<?php if ($totalPages > 1): ?>
+					<?php
+					$queryBase = [
+						'action' => $actionFilter,
+						'user_id' => $userFilter,
+						'date_from' => $dateFrom,
+						'date_to' => $dateTo,
+					];
+					?>
 					<div class="pagination" aria-label="Pagination">
 						<span>Page <?= (int) $page ?> sur <?= (int) $totalPages ?></span>
 						<div class="actions-row">
 							<?php if ($page > 1): ?>
-								<a href="/admin/logs?<?= $e(http_build_query(['action' => $actionFilter, 'page' => $page - 1])) ?>" class="btn btn-secondary btn-sm">&laquo; Précédent</a>
+								<a href="/admin/journal?<?= $e(http_build_query($queryBase + ['page' => $page - 1])) ?>" class="btn btn-secondary btn-sm">&laquo; Précédent</a>
 							<?php endif; ?>
 							<?php if ($page < $totalPages): ?>
-								<a href="/admin/logs?<?= $e(http_build_query(['action' => $actionFilter, 'page' => $page + 1])) ?>" class="btn btn-secondary btn-sm">Suivant &raquo;</a>
+								<a href="/admin/journal?<?= $e(http_build_query($queryBase + ['page' => $page + 1])) ?>" class="btn btn-secondary btn-sm">Suivant &raquo;</a>
 							<?php endif; ?>
 						</div>
 					</div>

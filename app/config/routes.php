@@ -49,6 +49,7 @@ $router->group('', function (Router $router): void {
 
 		$router->get('/admin/users', [AdminController::class, 'users']);
 		$router->post('/admin/users/@id/role', [AdminController::class, 'updateUserRole']);
+		$router->get('/admin/journal', [AdminController::class, 'logs']);
 		$router->get('/admin/logs', [AdminController::class, 'logs']);
 
 		$router->get('/clients', [CustomerController::class, 'index']);
@@ -65,6 +66,7 @@ $router->group('', function (Router $router): void {
 
 		$router->get('/admin/users', [AdminController::class, 'users']);
 		$router->post('/admin/users/@id/role', [AdminController::class, 'updateUserRole']);
+		$router->get('/admin/journal', [AdminController::class, 'logs']);
 		$router->get('/admin/logs', [AdminController::class, 'logs']);
 
 		$router->get('/categories', [CatalogController::class, 'categories']);

@@ -47,7 +47,7 @@ $manager = in_array($role, ['gestionnaire', 'administrateur'], true);
 				<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 15l-3 5 3-2 3 2-3-5z"/><circle cx="12" cy="8" r="5"/></svg>
 				<span>Comptes</span>
 			</a>
-			<a href="/admin/logs" class="<?= $active === 'admin_logs' ? 'active' : '' ?>">
+			<a href="/admin/journal" class="<?= $active === 'admin_logs' ? 'active' : '' ?>">
 				<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
 				<span>Journal</span>
 			</a>
