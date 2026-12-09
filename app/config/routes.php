@@ -75,26 +75,33 @@ $router->group('', function (Router $router): void {
 		$router->get('/categories', [CatalogController::class, 'categories']);
 		$router->get('/categories/new', [CatalogController::class, 'categoryForm']);
 		$router->post('/categories/new', [CatalogController::class, 'saveCategory']);
+		$router->post('/categories', [CatalogController::class, 'saveCategory']);
 		$router->get('/categories/@id/edit', [CatalogController::class, 'categoryForm']);
 		$router->post('/categories/@id/edit', [CatalogController::class, 'saveCategory']);
+		$router->post('/categories/@id', [CatalogController::class, 'saveCategory']);
 		$router->post('/categories/@id/delete', [CatalogController::class, 'deleteCategory']);
 
 		// Produits (ETU004221)
 		$router->get('/products', [CatalogController::class, 'products']);
 		$router->get('/products/new', [CatalogController::class, 'productForm']);
 		$router->post('/products/new', [CatalogController::class, 'saveProduct']);
+		$router->post('/products', [CatalogController::class, 'saveProduct']);
 		$router->get('/products/@id', [CatalogController::class, 'showProduct']);
 		$router->get('/products/@id/edit', [CatalogController::class, 'productForm']);
 		$router->post('/products/@id/edit', [CatalogController::class, 'saveProduct']);
+		$router->post('/products/@id', [CatalogController::class, 'saveProduct']);
 		$router->post('/products/@id/delete', [CatalogController::class, 'deleteProduct']);
 
 		// Commandes (ETU004221)
 		$router->get('/orders', [OrderController::class, 'index']);
 		$router->get('/orders/new', [OrderController::class, 'form']);
 		$router->post('/orders/new', [OrderController::class, 'save']);
+		$router->post('/orders', [OrderController::class, 'save']);
 		$router->get('/orders/@id', [OrderController::class, 'show']);
 		$router->get('/orders/@id/edit', [OrderController::class, 'form']);
 		$router->post('/orders/@id/edit', [OrderController::class, 'save']);
+		$router->post('/orders/@id', [OrderController::class, 'save']);
+		$router->post('/orders/@id/status', [OrderController::class, 'updateStatus']);
 		$router->post('/orders/@id/cancel', [OrderController::class, 'cancel']);
 		$router->post('/orders/@id/delete', [OrderController::class, 'delete']);
 

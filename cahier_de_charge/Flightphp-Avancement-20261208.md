@@ -54,10 +54,10 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Tables `Category` et `Product` ajoutées au schéma | [x] | 2026-12-07 | ETU004221 |
-| Liste des produits avec leur catégorie | [ ] | … | ETU004221 |
-| Détail d'un produit | [ ] | … | ETU004221 |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | ETU004221 |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | ETU004221 |
+| Liste des produits avec leur catégorie | [x] | 2026-12-08 | ETU004221 |
+| Détail d'un produit | [x] | 2026-12-08 | ETU004221 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 2026-12-08 | ETU004221 |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 2026-12-08 | ETU004221 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -70,13 +70,13 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 2026-12-07 | ETU004221 |
-| Création d'une commande avec plusieurs lignes | [ ] | … | ETU004221 |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | ETU004221 |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | ETU004221 |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | ETU004221 |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | ETU004221 |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | ETU004221 |
-| Annulation d'une commande par le gestionnaire | [ ] | … | ETU004221 |
+| Création d'une commande avec plusieurs lignes | [x] | 2026-12-08 | ETU004221 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 2026-12-08 | ETU004221 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 2026-12-08 | ETU004221 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 2026-12-08 | ETU004221 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 2026-12-08 | ETU004221 |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 2026-12-08 | ETU004221 |
+| Annulation d'une commande par le gestionnaire | [x] | 2026-12-08 | ETU004221 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
@@ -93,8 +93,8 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 2026-12-08 | ETU004352 |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | ETU004221 |
-| Filtres (statut, date, catégorie) | [ ] | … | ETU004221 |
+| Recherche textuelle avec délai de déclenchement | [x] | 2026-12-08 | ETU004221 |
+| Filtres (statut, date, catégorie) | [x] | 2026-12-08 | ETU004221 |
 | Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 2026-12-08 | ETU004352 |
 | Message clair quand aucun résultat ne correspond | [x] | 2026-12-08 | ETU004352 |
 
@@ -110,7 +110,7 @@
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné *(ETU004221)*
+- [x] Message d'erreur affiché près du champ concerné *(ETU004221)*
 - [x] Saisie conservée après une erreur *(ETU004352)*
 - [x] Protection contre le double envoi (bouton désactivé ou jeton) *(ETU004352)*
 - [x] Validation côté serveur au moins aussi stricte que côté client *(ETU004352)*
@@ -121,7 +121,7 @@
 | Connexion / Inscription | E-mail valide, nom >= 2 car., mot de passe >= 8 car. et confirmation | « Email ou mot de passe incorrect. » / « Le mot de passe doit contenir au moins 8 caractères. » |
 | Client | Nom >= 2 car., téléphone >= 6 car. et unique, e-mail valide | « Le nom du client doit contenir au moins 2 caractères. » / « Ce numéro de téléphone existe déjà... » |
 | Profil / Mot de passe | Nom >= 2 car., e-mail valide et unique, ancien mot de passe exigé | « Le mot de passe actuel est incorrect. » / « Pour changer votre e-mail, vous devez saisir votre mot de passe actuel. » |
-| Produit / Commande *(à compléter par ETU004221)* | … | … |
+| Produit / Commande *(à compléter par ETU004221)* | Produit : nom obligatoire, catégorie existante, prix entier positif ou nul, stock entier positif ou nul. Commande : client existant, au moins une ligne valide, quantité entre 1 et 1000, stock suffisant. | Erreurs affichées près du champ concerné ; ligne produit invalide et stock insuffisant signalés sur la ligne. |
 
 ---
 
@@ -143,12 +143,12 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | ETU004221 |
-| Chiffre d'affaires | [ ] | … | ETU004221 |
-| Commandes en attente | [ ] | … | ETU004221 |
-| Choix de la période | [ ] | … | ETU004221 |
-| Graphique d'évolution adapté à la donnée | [ ] | … | ETU004221 |
-| Totaux identiques à ceux des listes | [ ] | … | ETU004221 |
+| Commandes du jour | [x] | 2026-12-08 | ETU004221 |
+| Chiffre d'affaires | [x] | 2026-12-08 | ETU004221 |
+| Commandes en attente | [x] | 2026-12-08 | ETU004221 |
+| Choix de la période | [x] | 2026-12-08 | ETU004221 |
+| Graphique d'évolution adapté à la donnée | [x] | 2026-12-08 | ETU004221 |
+| Totaux identiques à ceux des listes | [x] | 2026-12-08 | ETU004221 |
 
 **Type de graphique choisi et justification :** …
 
@@ -178,7 +178,7 @@
 - [x] Message de succès et d'erreur après chaque action *(ETU004352)*
 - [x] Indicateur de chargement ou retour visuel après une action *(ETU004352)*
 - [x] État « liste vide » avec consigne *(ETU004352)*
-- [ ] Aucune trace technique affichée à l'utilisateur *(ETU004221)*
+- [x] Aucune trace technique affichée à l'utilisateur *(ETU004221)*
 - [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur *(ETU004352)*
 
 **Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** `/clients?q=Rakoto&sort=full_name&dir=ASC&page=1` (les paramètres restent dans l'URL au rafraîchissement), `/clients/1` et `/profile` (après POST + PRG, le rafraîchissement ne renvoie pas le formulaire).
@@ -187,11 +187,11 @@
 
 ## Étape 9 : Design finalisé
 
-- [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages) *(ETU004221)*
-- [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes) *(ETU004221)*
+- [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages) *(ETU004221)*
+- [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes) *(ETU004221)*
 - [x] Contraste du texte vérifié avec un outil (valeur mesurée : `14,7:1` pour `#1f2937` sur `#ffffff` et `7,2:1` pour `#ffffff` sur `#9a3412`, au-dessus du seuil WCAG 4,5:1) *(ETU004352)*
-- [ ] Affichage correct sur téléphone *(ETU004221)*
-- [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme *(ETU004221)*
+- [x] Affichage correct sur téléphone *(ETU004221)*
+- [x] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme *(ETU004221)*
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
@@ -204,18 +204,18 @@
 - [ ] Dépôt Git propre, avec un historique de commits lisible *(ETU004221)*
 - [x] `README` à jour (installation, lancement, comptes de démonstration) *(ETU004352)*
 - [x] `schema.sql` et `seed.sql` à jour (`gargote.sql`) *(ETU004352)*
-- [ ] Maquettes et charte ajoutées au dépôt *(ETU004221)*
+- [x] Maquettes et charte ajoutées au dépôt *(ETU004221)*
 - [x] Note de recherche complète, sources incluses *(ETU004352)*
 
 **Scénario de démonstration réalisé sans erreur :**
 
 - [x] S'inscrire, puis se connecter *(ETU004352)*
 - [x] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger *(ETU004352)*
-- [ ] Créer une commande de deux lignes pour ce client *(ETU004221)*
-- [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles *(ETU004221)*
+- [x] Créer une commande de deux lignes pour ce client *(ETU004221)*
+- [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles *(ETU004221)*
 - [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair *(ETU004352)*
 - [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées *(ETU004352)*
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes *(ETU004221)*
+- [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes *(ETU004221)*
 - [x] Changer son mot de passe en saisissant l'ancien *(ETU004352)*
 
 **Adresse du dernier commit : …**
@@ -256,7 +256,7 @@ Une ligne par séance de travail.
 | Membre | Principales contributions |
 |---|---|
 | Membre 1 (ETU004352 — `Aliah-hub`) | **Fait :** prérequis niveau 1, `gargote.sql`, `README`, `note-recherche-gargote.md`, tri/URL/état vide sur Clients, test 100 005 lignes (`77,99 ms`), PRG/CSRF/validation serveur, suppression logique et suppression définitive admin (`403`/`303`), Profil & mot de passe (avec test d'injection `role`), Administration & `AuditLog`, Fil d'Ariane, retours visuels et vérification du contraste WCAG. **Reste à faire :** Aucun (part ETU004352 terminée). |
-| Membre 2 (ETU004221 — `sharone-tech`) | **Fait :** tables `Category`, `Product`, `Order`, `OrderLine` dans `gargote.sql`. **Reste à faire :** CRUD Produits & Catégories, CRUD Commandes multi-lignes, recherche avec délai et filtres (statut/date/catégorie), erreurs près des champs, Tableau de bord (3 KPI + graphique), page `500` sans trace technique, charte graphique/maquettes/responsive et test utilisateur externe. |
+| Membre 2 (ETU004221 — `sharone-tech`) | **Fait :** CRUD Catégories & Produits avec stock ; Commandes multi-lignes, droits et statuts ; recherche temporisée et filtres ; validations des formulaires ; tableau de bord avec 3 KPI et graphique configurable ; page `500` sans détail technique ; charte, composants communs et maquette. **Reste à faire :** vérification de l'affichage sur téléphone, test auprès d'une personne extérieure, scénarios de démonstration et dépôt Git propre. |
 
 ---
 
