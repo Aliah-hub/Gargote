@@ -179,14 +179,11 @@ Pendant le test pour limiter les demandes de mot de passe, la commande de test e
 Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
-<<<<<<< HEAD
 |---|---|---|---|---|
 | 2026-12-09 | 3h | Étape 1 (mot de passe oublié), Étape 2 (vérification e-mail), Étape 3 (journal des actions), Étape 4 (historique des statuts). | Tests de sécurité (Étape 5) et vérification finale (Étape 6). | Conflits Git réglés en arrêtant de suivre le fichier `.db`. |
 | 2026-12-10 | 1h | Tests de sécurité (Étape 5), mise à jour de `README.md` et vérification de `gargote.sql` (Étape 6, part ETU004352). | Dépôt Git propre, démo finale et bilan (part ETU004221). | Aucun. |
-=======
 |---|---|---|---|---| 
 | … | … | … | … | … |
->>>>>>> 3c2c2af (Mise a jour de l'avancement binome niveau 3 partie 1)
 
 ---
 
