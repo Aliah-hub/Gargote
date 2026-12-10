@@ -39,9 +39,9 @@
 | 1 | Mot de passe oublié | Terminé | 2026-12-09 |
 | 2 | Vérification de l'adresse e-mail | Terminé | 2026-12-09 |
 | 3 | Journal des actions sensibles | Terminé | 2026-12-09 |
-| 4 | Historique des changements de statut des commandes | À faire | … |
-| 5 | Tests de sécurité de la partie 1 | À faire | … |
-| 6 | Jalon de la partie 1 | À faire | … |
+| 4 | Historique des changements de statut des commandes | Terminé | 2026-12-09 |
+| 5 | Tests de sécurité de la partie 1 | Terminé | 2026-12-10 |
+| 6 | Jalon de la partie 1 | En cours | … |
 
 ---
 
@@ -84,7 +84,7 @@
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-Avant vérification, l'utilisateur ne peut pas ouvrir une session : la connexion vérifie `email_verified_at` et refuse l'accès avec un message demandant de confirmer l'adresse. Il peut renvoyer le lien depuis la page de connexion ou depuis son profil. Le jeton est aléatoire, haché en SHA-256, expire après 30 minutes et est à usage unique. Cette règle empêche un compte créé avec une adresse erronée ou non contrôlée d'accéder aux fonctions métier.
+Avant de confirmer son e-mail, la personne ne peut pas se connecter. La page de connexion vérifie `email_verified_at` et bloque l'accès en demandant de valider l'e-mail. On peut renvoyer le lien depuis la page de connexion ou depuis le profil. Le lien expire après 30 minutes et ne sert qu'une fois. Comme ça, personne ne peut utiliser le site avec une fausse adresse e-mail.
 
 ---
 
@@ -142,17 +142,17 @@ Avant vérification, l'utilisateur ne peut pas ouvrir une session : la connexion
 | Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Message identique pour `inconnu@gargote.mg` et `ravo@gargote.mg` |
 | Plusieurs demandes rapprochées | Limite appliquée | Bloquée à la 4e demande en 15 min (« Trop de demandes de réinitialisation... ») |
 | Accès au journal avec un compte non administrateur | Refus (403) | Refusé (page 403 « Accès refusé ») avec le compte `ravo@gargote.mg` |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Changement de statut non autorisé par un utilisateur | Refus | Refusé (page 403 « Accès refusé ») quand le serveur `ravo@gargote.mg` essaie de changer le statut d'une commande |
 
-**Autres tests réalisés :** …
+**Autres tests réalisés :** Vérification de la base SQLite (`PRAGMA foreign_key_check`, aucune erreur) et contrôle que seuls les gestionnaires ou administrateurs peuvent changer le statut d'une commande.
 
 ---
 
 ## Étape 6 : Jalon de la partie 1
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible *(ETU004221)*
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails) *(ETU004352)*
-- [ ] `schema.sql` et `seed.sql` à jour *(ETU004352)*
+- [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails) *(ETU004352)*
+- [x] `schema.sql` et `seed.sql` à jour (`gargote.sql`) *(ETU004352)*
 - [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration *(ETU004221)*
 
 **Adresse du dernier commit : …**
@@ -180,7 +180,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 2026-12-09 | 3h | Étape 1 (mot de passe oublié), Étape 2 (vérification e-mail), Étape 3 (journal des actions), Étape 4 (historique des statuts). | Tests de sécurité (Étape 5) et vérification finale (Étape 6). | Conflits Git réglés en arrêtant de suivre le fichier `.db`. |
+| 2026-12-10 | 1h | Tests de sécurité (Étape 5), mise à jour de `README.md` et vérification de `gargote.sql` (Étape 6, part ETU004352). | Dépôt Git propre, démo finale et bilan (part ETU004221). | Aucun. |
 
 ---
 
