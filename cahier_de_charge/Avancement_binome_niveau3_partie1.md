@@ -41,7 +41,7 @@
 | 3 | Journal des actions sensibles | Terminé | 2026-12-09 |
 | 4 | Historique des changements de statut des commandes | Terminé | 2026-12-09 |
 | 5 | Tests de sécurité de la partie 1 | Terminé | 2026-12-10 |
-| 6 | Jalon de la partie 1 | En cours | … |
+| 6 | Jalon de la partie 1 | Terminé | 2026-12-10 |
 
 ---
 
@@ -155,7 +155,7 @@ Avant de confirmer son e-mail, la personne ne peut pas se connecter. La page de 
 - [x] `schema.sql` et `seed.sql` à jour (`gargote.sql`) *(ETU004352)*
 - [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration *(ETU004221)*
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : `7e3ef4b` (`https://github.com/Aliah-hub/Gargote/commit/7e3ef4b`)**
 
 ---
 
@@ -181,9 +181,7 @@ Une ligne par séance de travail.
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
 | 2026-12-09 | 3h | Étape 1 (mot de passe oublié), Étape 2 (vérification e-mail), Étape 3 (journal des actions), Étape 4 (historique des statuts). | Tests de sécurité (Étape 5) et vérification finale (Étape 6). | Conflits Git réglés en arrêtant de suivre le fichier `.db`. |
-| 2026-12-10 | 1h | Tests de sécurité (Étape 5), mise à jour de `README.md` et vérification de `gargote.sql` (Étape 6, part ETU004352). | Dépôt Git propre, démo finale et bilan (part ETU004221). | Aucun. |
-|---|---|---|---|---| 
-| … | … | … | … | … |
+| 2026-12-10 | 2h | Tests de sécurité (Étape 5), mise à jour de `README.md`, vérification de `gargote.sql`, fin du jalon (Étape 6) et bilan final. | Rien, la partie 1 du niveau 3 est terminée. | Conflit sur le fichier d'avancement corrigé. |
 
 ---
 
@@ -191,17 +189,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU004352 — `Aliah-hub`) | **Étape 1 (Mot de passe oublié)** : pages `/forgot-password` et `/reset-password`, jeton aléatoire haché avec expiration + usage unique, envoi simulé (log), message neutre et limite de demandes. **Étape 3 (Journal des actions sensibles)** : enregistrer les connexions échouées, ajouter la route `/admin/journal` et les filtres par utilisateur et date. **Étape 5 & 6** : tests sécurité (jetons, limite, 403 journal), mise à jour `README` et `gargote.sql`. |
-| Membre 2 (ETU004221 — `sharone-tech`) | **Étape 2 (Vérification e-mail)** : colonne `email_verified_at` (et `pending_email`), lien envoyé à l'inscription + renvoi, accès limité avant vérification, vérification de la nouvelle adresse au profil avant remplacement. **Étape 4 (Historique statuts commandes)** : table `order_status_history`, enregistrement auto à chaque changement, affichage chronologique dans `orders/show.php` et contrôle strict des transitions. **Étape 5 & 6** : tests transitions/vérification e-mail, dépôt Git propre et démo. |
+| Membre 1 (ETU004352 — `Aliah-hub`) | **Étape 1 (Mot de passe oublié)** : pages `/forgot-password` et `/reset-password`, lien secret valable 30 minutes une seule fois, envoi dans le fichier log, même message si l'e-mail existe ou non, et limite de 3 demandes en 15 min. **Étape 3 (Journal des actions)** : enregistrer les connexions ratées, page `/admin/journal` pour l'admin et filtres (action, utilisateur, date). **Étape 5 & 6** : tests de sécurité, mise à jour de `README.md` et `gargote.sql`. |
+| Membre 2 (ETU004221 — `sharone-tech`) | **Étape 2 (Vérification e-mail)** : colonne `email_verified_at` et `pending_email`, lien envoyé à l'inscription + renvoi, connexion bloquée avant vérification, confirmation du nouvel e-mail dans le profil avant de remplacer l'ancien. **Étape 4 (Historique des commandes)** : table `order_status_history`, ajout automatique à chaque changement, affichage dans le détail de la commande et contrôle des statuts autorisés. **Étape 5 & 6** : dépôt Git propre, démo et bilan. |
 
 ---
 
 ## Bilan de la partie 1
 
-**Points réussis :** …
+**Points réussis :** Tout ce qui était demandé pour la partie 1 fonctionne bien : mot de passe oublié avec lien secret limité dans le temps, vérification de l'adresse e-mail avant de se connecter, journal des actions réservé à l'administrateur avec filtres, et historique complet des changements de statut des commandes.
 
-**Difficultés principales :** …
+**Difficultés principales :** Au début, le fichier de la base `.db` causait des conflits sur Git entre nos deux ordinateurs. On a réglé le problème en retirant le `.db` de Git pour ne garder que `gargote.sql`. Il a aussi fallu corriger un petit conflit dans le fichier d'avancement.
 
-**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** …
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** Un lien secret (pour le mot de passe ou l'e-mail) ne doit jamais être gardé tel quel dans la base de données, il doit expirer vite (30 minutes) et ne marcher qu'une seule fois. Comme ça, même si quelqu'un vole la base ou retrouve un vieux mail, il ne peut rien faire.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Demander si notre journal des actions (`AuditLog`) et nos règles de changement de statut des commandes sont complets pour passer à la suite.
