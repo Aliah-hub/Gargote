@@ -150,10 +150,10 @@ Avant de confirmer son e-mail, la personne ne peut pas se connecter. La page de 
 
 ## Étape 6 : Jalon de la partie 1
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible *(ETU004221)*
+- [x] Dépôt Git propre, avec un historique de commits lisible *(ETU004221)*
 - [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails) *(ETU004352)*
 - [x] `schema.sql` et `seed.sql` à jour (`gargote.sql`) *(ETU004352)*
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration *(ETU004221)*
+- [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration *(ETU004221)*
 
 **Adresse du dernier commit : …**
 
