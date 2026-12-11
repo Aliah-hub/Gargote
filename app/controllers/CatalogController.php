@@ -123,11 +123,17 @@ class CatalogController
 		$query = $this->app->request()->query;
 		$search = Validator::clean($query['q'] ?? '');
 		$category = filter_var($query['category'] ?? '', FILTER_VALIDATE_INT);
+		$lowStockOnly = ($query['stock'] ?? '') === 'low';
 		$this->app->render('catalog/products', [
 			'title' => 'Produits — Gargote',
-			'products' => (new Product($this->app->db()))->all($search, $category === false || $category === 0 ? null : $category),
+			'products' => (new Product($this->app->db()))->all(
+				$search,
+				$category === false || $category === 0 ? null : $category,
+				$lowStockOnly
+			),
 			'categories' => (new Category($this->app->db()))->all(),
 			'search' => $search,
+			'lowStockOnly' => $lowStockOnly,
 			'selectedCategory' => $category === false ? '' : (string) $category,
 			'userRole' => $_SESSION['user_role'] ?? '',
 			'csrfToken' => Csrf::token(),

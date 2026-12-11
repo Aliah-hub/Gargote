@@ -8,17 +8,23 @@ use PDO;
 
 class Product
 {
+	public const LOW_STOCK_THRESHOLD = 5;
+
 	public function __construct(private PDO $db)
 	{
 	}
 
-	public function all(string $search = '', ?int $categoryId = null): array
+	public function all(string $search = '', ?int $categoryId = null, bool $lowStockOnly = false): array
 	{
 		$sql = 'SELECT p.id, p.name, p.description, p.price_ariary, p.stock_quantity, p.is_available,
 				c.name AS category_name, p.category_id
 			FROM products p JOIN categories c ON c.id = p.category_id
 			WHERE p.deleted_at IS NULL AND c.deleted_at IS NULL';
 		$params = [];
+		if ($lowStockOnly) {
+			$sql .= ' AND p.stock_quantity <= :low_stock_threshold';
+			$params['low_stock_threshold'] = self::LOW_STOCK_THRESHOLD;
+		}
 		if ($search !== '') {
 			$sql .= ' AND p.name LIKE :product_search';
 			$params['product_search'] = '%' . $search . '%';
@@ -31,6 +37,19 @@ class Product
 		$stmt = $this->db->prepare($sql);
 		$stmt->execute($params);
 		return $stmt->fetchAll();
+	}
+
+	public function lowStockCount(): int
+	{
+		$stmt = $this->db->prepare(
+			'SELECT COUNT(*)
+			 FROM products p
+			 JOIN categories c ON c.id = p.category_id
+			 WHERE p.deleted_at IS NULL AND c.deleted_at IS NULL
+			 AND p.stock_quantity <= :low_stock_threshold'
+		);
+		$stmt->execute(['low_stock_threshold' => self::LOW_STOCK_THRESHOLD]);
+		return (int) $stmt->fetchColumn();
 	}
 
 	public function find(int $id): ?array

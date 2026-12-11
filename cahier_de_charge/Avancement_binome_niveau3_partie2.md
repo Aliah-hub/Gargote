@@ -36,7 +36,7 @@ Aucun problème n’a été signalé dans la partie 1. Il faut garder `PRAGMA fo
 | # | Étape | Responsable (ETU) | Statut | Date de fin |
 |---|---|---|---|---|
 | 1 | Corbeille et restauration | ETU004352 | Terminé | 2026-12-11 |
-| 2 | Alertes du tableau de bord | ETU004221 | À faire | … |
+| 2 | Alertes du tableau de bord | ETU004221 | Terminé | 2026-12-11 |
 | 3 | Préférences de l'utilisateur | ETU004352 | À faire | … |
 | 4 | Gestion de la perte de connexion | ETU004221 | À faire | … |
 | 5 | Contrôle qualité final | ETU004352 | À faire | … |
@@ -70,21 +70,27 @@ Non, la corbeille ne se vide pas toute seule. Seul un administrateur peut suppri
 
 | Fonction | Fait | Date | Attribué à / réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | ETU004221 |
-| Alerte de commandes en retard | [ ] | … | ETU004221 |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | ETU004221 |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | ETU004221 |
-| Calcul des alertes réalisé côté base de données | [ ] | … | ETU004221 |
+| Alerte de stock bas, avec un seuil défini | [x] | 2026-12-11 | ETU004221 |
+| Alerte de commandes en retard | [x] | 2026-12-11 | ETU004221 |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 2026-12-11 | ETU004221 |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 2026-12-11 | ETU004221 |
+| Calcul des alertes réalisé côté base de données | [x] | 2026-12-11 | ETU004221 |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : 5 unités ou moins, le même seuil pour tous les produits non supprimés rattachés à une catégorie active.
+- Critère d'une commande en retard : commande non supprimée, au statut `en_attente`, `en_preparation` ou `servie`, créée depuis au moins 30 minutes. Les commandes payées ou annulées sont exclues.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+SELECT p.id, p.name, p.stock_quantity
+FROM products AS p
+JOIN categories AS c ON c.id = p.category_id
+WHERE p.deleted_at IS NULL
+  AND c.deleted_at IS NULL
+  AND p.stock_quantity <= 5
+ORDER BY p.stock_quantity ASC, p.name;
 ```
 
 ---
@@ -167,6 +173,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | Étape 1 (Corbeille et restauration) | Claude | Aide à corriger les erreurs de l'implémentation et à expliquer la suppression logique/définitive, les transactions et les clés étrangères. | Tests d'intégration isolés avec SQLite à partir de `gargote.sql` : rôles, restauration, dépendances, suppressions et journalisation. | Restauration et suppression définitive rendues atomiques avec leur journalisation ; règle de restauration des données liées documentée et vérifiée. |
+| Étape 2 (Alertes du tableau de bord) | Copilot | Ajouter les alertes de stock bas et de commandes en retard avec leurs listes filtrées. | Vérification syntaxique PHP et tests SQLite en mémoire sur le seuil de stock, le délai et les filtres correspondants. | Calculs faits côté base de données ; seuil de 5 unités et délai de 30 minutes communs aux alertes et aux filtres. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -184,6 +191,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
+| 2026-12-11 | — | Étape 2 (alertes de stock bas et commandes en retard, filtres liés, définitions documentées). | Aucune tâche restante pour l'étape 2. | Aucun pour l'étape 2. |
 | … | … | … | … | … |
 
 ---

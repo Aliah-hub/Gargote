@@ -41,6 +41,39 @@ $displayRevenue = (int) ($periodRevenue ?? $revenueToday ?? 0);
 		</article>
 	</section>
 
+	<section class="dashboard-alerts" aria-label="Alertes du tableau de bord">
+		<article class="card dashboard-alert">
+			<span class="dashboard-alert-icon" aria-hidden="true">⚠</span>
+			<div>
+				<h2>Stock bas</h2>
+				<p>
+					<?php if ((int) ($lowStockCount ?? 0) === 0): ?>
+						Aucun produit n'a un stock bas (seuil : 5 unités).
+					<?php else: ?>
+						<strong><?= (int) $lowStockCount ?></strong> produit<?= (int) $lowStockCount > 1 ? 's' : '' ?>
+						ont un stock inférieur ou égal à 5 unités.
+					<?php endif; ?>
+				</p>
+				<a href="/products?stock=low">Voir les produits concernés</a>
+			</div>
+		</article>
+		<article class="card dashboard-alert">
+			<span class="dashboard-alert-icon" aria-hidden="true">◷</span>
+			<div>
+				<h2>Commandes en retard</h2>
+				<p>
+					<?php if ((int) ($overdueOrderCount ?? 0) === 0): ?>
+						Aucune commande non terminée depuis au moins 30 minutes.
+					<?php else: ?>
+						<strong><?= (int) $overdueOrderCount ?></strong> commande<?= (int) $overdueOrderCount > 1 ? 's' : '' ?>
+						non terminée<?= (int) $overdueOrderCount > 1 ? 's' : '' ?> depuis au moins 30 minutes.
+					<?php endif; ?>
+				</p>
+				<a href="/orders?overdue=1">Voir les commandes concernées</a>
+			</div>
+		</article>
+	</section>
+
 	<section class="card chart-card">
 		<div class="page-heading">
 			<h2>Chiffre d'affaires payé</h2>

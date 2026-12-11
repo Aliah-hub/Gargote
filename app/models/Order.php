@@ -10,6 +10,11 @@ use Throwable;
 
 class Order
 {
+	public const OVERDUE_MINUTES = 30;
+
+	private const OVERDUE_CONDITION = "o.status IN ('en_attente', 'en_preparation', 'servie')
+		AND datetime(o.ordered_at) <= datetime('now', :overdue_threshold)";
+
 	public function __construct(private PDO $db)
 	{
 	}
@@ -23,7 +28,8 @@ class Order
 		string $dateTo = '',
 		?int $categoryId = null,
 		string $sort = 'ordered_at',
-		string $direction = 'DESC'
+		string $direction = 'DESC',
+		bool $overdueOnly = false
 	): array
 	{
 		$sql = 'SELECT o.*, c.full_name AS customer_name, u.full_name AS user_name
@@ -35,6 +41,10 @@ class Order
 		if (!$manager) {
 			$sql .= ' AND o.user_id = :user_id';
 			$params['user_id'] = $userId;
+		}
+		if ($overdueOnly) {
+			$sql .= ' AND ' . self::OVERDUE_CONDITION;
+			$params['overdue_threshold'] = '-' . self::OVERDUE_MINUTES . ' minutes';
 		}
 		if ($search !== '') {
 			$sql .= ' AND (o.order_number LIKE :order_search OR c.full_name LIKE :customer_search)';
@@ -74,6 +84,16 @@ class Order
 		$stmt = $this->db->prepare($sql);
 		$stmt->execute($params);
 		return $stmt->fetchAll();
+	}
+
+	public function overdueCount(): int
+	{
+		$stmt = $this->db->prepare(
+			'SELECT COUNT(*) FROM orders o
+			 WHERE o.deleted_at IS NULL AND ' . self::OVERDUE_CONDITION
+		);
+		$stmt->execute(['overdue_threshold' => '-' . self::OVERDUE_MINUTES . ' minutes']);
+		return (int) $stmt->fetchColumn();
 	}
 
 	public function find(int $id, int $userId, bool $manager): ?array

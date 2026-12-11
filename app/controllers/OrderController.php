@@ -38,6 +38,7 @@ class OrderController
 		}
 		$categoryId = filter_var($query['category'] ?? '', FILTER_VALIDATE_INT);
 		$categoryId = $categoryId !== false && $categoryId > 0 ? $categoryId : null;
+		$overdueOnly = ($query['overdue'] ?? '') === '1';
 		$sort = is_string($query['sort'] ?? null) ? $query['sort'] : 'ordered_at';
 		$sortColumns = ['order_number', 'customer_name', 'status', 'total_ariary', 'ordered_at'];
 		if (!in_array($sort, $sortColumns, true)) {
@@ -55,13 +56,15 @@ class OrderController
 				$dateTo,
 				$categoryId,
 				$sort,
-				$direction
+				$direction,
+				$overdueOnly
 			),
 			'search' => $search,
 			'status' => $status,
 			'dateFrom' => $dateFrom,
 			'dateTo' => $dateTo,
 			'categoryId' => $categoryId,
+			'overdueOnly' => $overdueOnly,
 			'sort' => $sort,
 			'direction' => $direction,
 			'categories' => $model->categories(),

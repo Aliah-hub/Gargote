@@ -54,6 +54,13 @@ $productImage = static function (string $catName, string $prodName): string {
 					<?php endforeach; ?>
 				</select>
 			</div>
+			<div class="form-group">
+				<label for="stock">Stock</label>
+				<select id="stock" name="stock">
+					<option value="" <?= !$lowStockOnly ? 'selected' : '' ?>>Tous les stocks</option>
+					<option value="low" <?= $lowStockOnly ? 'selected' : '' ?>>Stock bas (5 unités ou moins)</option>
+				</select>
+			</div>
 			<button class="btn btn-secondary" type="submit">Filtrer</button>
 		</form>
 	</section>

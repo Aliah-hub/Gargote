@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace app\controllers;
 
+use app\models\Order;
+use app\models\Product;
 use app\utils\Csrf;
 use app\utils\Flash;
 use flight\Engine;
@@ -24,6 +26,8 @@ class DashboardController
 			return;
 		}
 		$db = $this->app->db();
+		$productModel = new Product($db);
+		$orderModel = new Order($db);
 		$todayDate = date('Y-m-d');
 		$requestPeriod = $this->app->request()->query['period'] ?? '30';
 		$period = is_string($requestPeriod) && in_array($requestPeriod, ['7', '30', '90'], true)
@@ -76,6 +80,8 @@ class DashboardController
 			'ordersToday' => (int) $today,
 			'revenueToday' => (int) $revenue,
 			'pendingOrders' => (int) $pending,
+			'lowStockCount' => $productModel->lowStockCount(),
+			'overdueOrderCount' => $orderModel->overdueCount(),
 			'chart' => $chart,
 			'period' => $period,
 			'periodRevenue' => (int) $revenue,
