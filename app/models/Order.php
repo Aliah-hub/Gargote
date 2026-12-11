@@ -6,6 +6,7 @@ namespace app\models;
 
 use InvalidArgumentException;
 use PDO;
+use PDOException;
 use Throwable;
 
 class Order
@@ -120,13 +121,29 @@ class Order
 		return $stmt->fetchColumn() !== false;
 	}
 
-	public function create(int $customerId, int $userId, string $tableLabel, string $notes, array $items): int
+	public function create(
+		int $customerId,
+		int $userId,
+		string $tableLabel,
+		string $notes,
+		array $items,
+		string $submissionKeyHash
+	): int
 	{
 		$this->db->beginTransaction();
 		try {
 			$stmt = $this->db->prepare(
-				'INSERT INTO orders (order_number, customer_id, user_id, table_label, notes)
-				 VALUES (:number, :customer_id, :user_id, :table_label, :notes)'
+				'SELECT id FROM orders WHERE submission_key_hash = :submission_key_hash AND user_id = :user_id'
+			);
+			$stmt->execute(['submission_key_hash' => $submissionKeyHash, 'user_id' => $userId]);
+			$existingOrderId = $stmt->fetchColumn();
+			if ($existingOrderId !== false) {
+				$this->db->commit();
+				return (int) $existingOrderId;
+			}
+			$stmt = $this->db->prepare(
+				'INSERT INTO orders (order_number, customer_id, user_id, table_label, notes, submission_key_hash)
+				 VALUES (:number, :customer_id, :user_id, :table_label, :notes, :submission_key_hash)'
 			);
 			$stmt->execute([
 				'number' => 'CMD-' . date('Ymd-His') . '-' . random_int(100, 999),
@@ -134,6 +151,7 @@ class Order
 				'user_id' => $userId,
 				'table_label' => $tableLabel === '' ? null : $tableLabel,
 				'notes' => $notes === '' ? null : $notes,
+				'submission_key_hash' => $submissionKeyHash,
 			]);
 			$orderId = (int) $this->db->lastInsertId();
 			$total = $this->saveLines($orderId, $items);
@@ -145,8 +163,24 @@ class Order
 			if ($this->db->inTransaction()) {
 				$this->db->rollBack();
 			}
+			if ($error instanceof PDOException && $error->getCode() === '23000') {
+				$existingOrderId = $this->findBySubmissionKey($submissionKeyHash, $userId);
+				if ($existingOrderId !== null) {
+					return $existingOrderId;
+				}
+			}
 			throw $error;
 		}
+	}
+
+	public function findBySubmissionKey(string $submissionKeyHash, int $userId): ?int
+	{
+		$stmt = $this->db->prepare(
+			'SELECT id FROM orders WHERE submission_key_hash = :submission_key_hash AND user_id = :user_id'
+		);
+		$stmt->execute(['submission_key_hash' => $submissionKeyHash, 'user_id' => $userId]);
+		$orderId = $stmt->fetchColumn();
+		return $orderId !== false ? (int) $orderId : null;
 	}
 
 	public function update(int $id, int $customerId, string $tableLabel, string $notes, array $items): void

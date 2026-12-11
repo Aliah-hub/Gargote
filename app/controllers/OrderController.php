@@ -130,6 +130,21 @@ class OrderController
 			return;
 		}
 		$model = new Order($this->app->db());
+		$submissionToken = null;
+		if ($id === null) {
+			$submittedToken = $data['submission_key'] ?? null;
+			$submissionToken = is_string($submittedToken) && preg_match('/\A[a-f0-9]{64}\z/', $submittedToken)
+				? $submittedToken
+				: bin2hex(random_bytes(32));
+			$existingOrderId = $model->findBySubmissionKey(
+				hash('sha256', $submissionToken),
+				(int) $_SESSION['user_id']
+			);
+			if ($existingOrderId !== null) {
+				$this->app->redirect('/orders/' . $existingOrderId);
+				return;
+			}
+		}
 		$customerId = filter_var($data['customer_id'] ?? '', FILTER_VALIDATE_INT);
 		$old = [
 			'customer_id' => is_scalar($data['customer_id'] ?? null) ? (string) $data['customer_id'] : '',
@@ -193,7 +208,7 @@ class OrderController
 		}
 		if ($errors !== []) {
 			$this->app->response()->status(422);
-			$this->renderForm($order, $lines, $errors, $old);
+			$this->renderForm($order, $lines, $errors, $old, $submissionToken);
 			return;
 		}
 		try {
@@ -203,7 +218,8 @@ class OrderController
 					(int) $_SESSION['user_id'],
 					$old['table_label'],
 					$old['notes'],
-					$items
+					$items,
+					hash('sha256', (string) $submissionToken)
 				);
 			} else {
 				$orderId = (int) $id;
@@ -238,7 +254,13 @@ class OrderController
 					break;
 				}
 			}
-			$this->renderForm($order, $lines, ['items_' . $errorIndex => $error->getMessage()], $old);
+			$this->renderForm(
+				$order,
+				$lines,
+				['items_' . $errorIndex => $error->getMessage()],
+				$old,
+				$submissionToken
+			);
 			return;
 		}
 		Flash::set('success', 'Commande enregistrée.');
@@ -336,8 +358,17 @@ class OrderController
 		$this->notFound();
 	}
 
-	private function renderForm(?array $order, array $lines, array $errors = [], array $old = []): void
+	private function renderForm(
+		?array $order,
+		array $lines,
+		array $errors = [],
+		array $old = [],
+		?string $submissionToken = null
+	): void
 	{
+		if ($order === null && $submissionToken === null) {
+			$submissionToken = bin2hex(random_bytes(32));
+		}
 		$model = new Order($this->app->db());
 		$this->app->render('orders/form', [
 			'title' => $order === null ? 'Nouvelle commande' : 'Modifier la commande',
@@ -348,6 +379,7 @@ class OrderController
 			'csrfToken' => Csrf::token(),
 			'errors' => $errors,
 			'old' => $old,
+			'submissionToken' => $submissionToken,
 			'userRole' => $_SESSION['user_role'] ?? '',
 		]);
 	}

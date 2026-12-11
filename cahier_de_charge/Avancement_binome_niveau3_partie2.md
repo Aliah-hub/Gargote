@@ -38,7 +38,7 @@ Aucun problème n’a été signalé dans la partie 1. Il faut garder `PRAGMA fo
 | 1 | Corbeille et restauration | ETU004352 | Terminé | 2026-12-11 |
 | 2 | Alertes du tableau de bord | ETU004221 | Terminé | 2026-12-11 |
 | 3 | Préférences de l'utilisateur | ETU004352 | Terminé | 2026-12-11 |
-| 4 | Gestion de la perte de connexion | ETU004221 | À faire | … |
+| 4 | Gestion de la perte de connexion | ETU004221 | Terminé | 2026-12-11 |
 | 5 | Contrôle qualité final | ETU004352 | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | ETU004221 | À faire | … |
 
@@ -116,19 +116,23 @@ Les notifications permettent d'afficher ou de cacher les alertes concernant les 
 
 | Fonction | Fait | Date | Attribué à / réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | ETU004221 |
-| Saisie du formulaire conservée après l'échec | [ ] | … | ETU004221 |
-| Bouton pour réessayer | [ ] | … | ETU004221 |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | ETU004221 |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | ETU004221 |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 2026-12-11 | ETU004221 |
+| Saisie du formulaire conservée après l'échec | [x] | 2026-12-11 | ETU004221 |
+| Bouton pour réessayer | [x] | 2026-12-11 | ETU004221 |
+| Détection de l'état en ligne ou hors ligne | [x] | 2026-12-11 | ETU004221 |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 2026-12-11 | ETU004221 |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-…
+Le formulaire de création de commande est essayé avec le réseau désactivé dans les outils du navigateur.
+Le message hors ligne apparaît, les champs restent remplis et le nouvel essai peut être lancé après reconnexion.
+La clé unique d'envoi permet de retrouver la commande si le premier envoi avait déjà été enregistré.
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
-…
+Si le serveur enregistre une commande mais que la réponse se perd, l'utilisateur peut penser que l'envoi a échoué.
+Le formulaire réessaie avec la même clé, enregistrée une seule fois grâce à un index unique dans la base.
+Le serveur renvoie alors la commande déjà créée au lieu d'en créer une deuxième.
 
 ---
 
@@ -176,6 +180,7 @@ Claude a été utilisé pour comprendre les notions et corriger les erreurs.
 | Étape 1 (Corbeille et restauration) | Claude | Comprendre les erreurs, les suppressions et la restauration. | Tests SQLite sur les suppressions, la restauration et le journal. | Erreurs corrigées et règles de suppression comprises. |
 | Étape 2 (Alertes du tableau de bord) | Claude | Comprendre les alertes et vérifier leurs seuils et filtres. | Tests PHP et SQLite sur les seuils et les filtres. | Aucune incohérence trouvée. |
 | Étape 3 (Préférences de l'utilisateur) | Claude | Comprendre les préférences, la langue et les alertes, et corriger les erreurs. | Tests PHP et SQLite sur l'enregistrement des préférences et des alertes. | Erreurs corrigées et fonctionnement vérifié. |
+| Étape 4 (Perte de connexion) | Copilot | Ajouter un retour hors ligne, conserver le formulaire et empêcher les doublons lors d'un nouvel essai. | Vérification syntaxique PHP et test SQLite d'un nouvel envoi avec la même clé. | Le formulaire reste rempli en cas de panne réseau ; la même clé retrouve une seule commande. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -195,6 +200,7 @@ Une ligne par séance de travail.
 |---|---|---|---|---|
 | 2026-12-11 | — | Étape 2 (alertes de stock bas et commandes en retard, filtres liés, définitions documentées). | Aucune tâche restante pour l'étape 2. | Aucun pour l'étape 2. |
 | 2026-12-11 | — | Étape 3 (préférences persistées, langue française/malgache et activation des alertes du tableau de bord). | Étapes 4 à 6. | Aucun pour l'étape 3. |
+| 2026-12-11 | — | Étape 4 (retour hors ligne, saisie conservée, nouvel essai et clé anti-doublon pour les commandes). | Aucune tâche restante pour l'étape 4. | Aucun pour l'étape 4. |
 | … | … | … | … | … |
 
 ---

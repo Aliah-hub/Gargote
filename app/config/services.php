@@ -38,6 +38,13 @@ $app->register('db', $pdoClass, [$dsn, null, null, [
 ]]);
 
 $app->db()->exec('PRAGMA foreign_keys = ON;');
+$orderColumns = $app->db()->query('PRAGMA table_info(orders)')->fetchAll();
+if (!in_array('submission_key_hash', array_column($orderColumns, 'name'), true)) {
+	$app->db()->exec('ALTER TABLE orders ADD COLUMN submission_key_hash TEXT NULL');
+}
+$app->db()->exec(
+	'CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_submission_key_hash ON orders(submission_key_hash)'
+);
 $app->db()->exec(
 	"CREATE TABLE IF NOT EXISTS preferences_utilisateur (
 		utilisateur_id INTEGER PRIMARY KEY,

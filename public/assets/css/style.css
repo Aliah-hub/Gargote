@@ -692,6 +692,23 @@ th {
 .bar-level-9 { height: 90%; }
 .bar-level-10 { height: 100%; }
 
+.network-feedback {
+	margin-bottom: 20px;
+	padding: 14px 16px;
+	border: 1px solid var(--error-border);
+	border-radius: 12px;
+	background: var(--error-bg);
+	color: var(--error-text);
+}
+
+.network-feedback p {
+	margin: 0 0 10px;
+}
+
+.network-feedback p:last-child {
+	margin-bottom: 0;
+}
+
 .form-card {
 	max-width: 700px;
 	margin: 0 auto;

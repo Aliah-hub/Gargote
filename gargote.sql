@@ -109,6 +109,7 @@ CREATE TABLE orders (
     table_label TEXT NULL,
     total_ariary INTEGER NOT NULL DEFAULT 0 CHECK (total_ariary >= 0),
     notes TEXT NULL,
+    submission_key_hash TEXT NULL,
     ordered_at TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at TEXT NOT NULL DEFAULT (datetime('now')),
     deleted_at TEXT NULL,
@@ -190,6 +191,7 @@ CREATE INDEX idx_products_deleted ON products(deleted_at);
 CREATE INDEX idx_orders_customer ON orders(customer_id);
 CREATE INDEX idx_orders_user ON orders(user_id);
 CREATE INDEX idx_orders_status_date ON orders(status, ordered_at);
+CREATE UNIQUE INDEX idx_orders_submission_key_hash ON orders(submission_key_hash);
 CREATE INDEX idx_orders_deleted ON orders(deleted_at);
 
 CREATE INDEX idx_order_lines_order ON order_lines(order_id);
