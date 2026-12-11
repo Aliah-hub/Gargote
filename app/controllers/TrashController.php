@@ -73,19 +73,32 @@ class TrashController
 		}
 		$modelClass = $models[$type];
 		$model = new $modelClass($this->app->db());
-		if (!$model->restore($itemId)) {
-			Flash::set('error', 'Élément introuvable ou catégorie parente supprimée. Restaurez d’abord la catégorie.');
+		$baseDeDonnees = $this->app->db();
+		$baseDeDonnees->beginTransaction();
+		try {
+			if (!$model->restore($itemId)) {
+				$baseDeDonnees->rollBack();
+				Flash::set('error', $this->messageErreurRestauration($type));
+				$this->app->redirect('/trash');
+				return;
+			}
+			(new AuditLog($baseDeDonnees))->log(
+				$_SESSION['user_id'] ?? null,
+				'TRASH_RESTORE',
+				$type,
+				$itemId,
+				'Restauration depuis la corbeille',
+				$_SERVER['REMOTE_ADDR'] ?? null
+			);
+			$baseDeDonnees->commit();
+		} catch (PDOException) {
+			if ($baseDeDonnees->inTransaction()) {
+				$baseDeDonnees->rollBack();
+			}
+			Flash::set('error', 'La restauration ou son inscription au journal a échoué. Aucun changement n’a été conservé.');
 			$this->app->redirect('/trash');
 			return;
 		}
-		(new AuditLog($this->app->db()))->log(
-			$_SESSION['user_id'] ?? null,
-			'TRASH_RESTORE',
-			$type,
-			$itemId,
-			'Restauration depuis la corbeille',
-			$_SERVER['REMOTE_ADDR'] ?? null
-		);
 		Flash::set('success', 'Élément restauré.');
 		$this->app->redirect('/trash');
 	}
@@ -111,31 +124,46 @@ class TrashController
 		}
 
 		$table = self::ALLOWED_TABLES[$type];
+		$baseDeDonnees = $this->app->db();
+		$baseDeDonnees->beginTransaction();
 		try {
-			$stmt = $this->app->db()->prepare("DELETE FROM {$table} WHERE id = :id AND deleted_at IS NOT NULL");
-			$stmt->execute(['id' => $itemId]);
+			$requeteSuppression = $baseDeDonnees->prepare("DELETE FROM {$table} WHERE id = :id AND deleted_at IS NOT NULL");
+			$requeteSuppression->execute(['id' => $itemId]);
+			if ($requeteSuppression->rowCount() === 0) {
+				$baseDeDonnees->rollBack();
+				Flash::set('error', 'Élément introuvable dans la corbeille.');
+				$this->app->redirect('/trash');
+				return;
+			}
+			(new AuditLog($baseDeDonnees))->log(
+				$_SESSION['user_id'] ?? null,
+				'TRASH_FORCE_DELETE',
+				$type,
+				$itemId,
+				'Suppression définitive depuis la corbeille',
+				$_SERVER['REMOTE_ADDR'] ?? null
+			);
+			$baseDeDonnees->commit();
 		} catch (PDOException) {
-			Flash::set('error', 'Impossible de supprimer définitivement cet élément car d\'autres données y sont liées.');
+			if ($baseDeDonnees->inTransaction()) {
+				$baseDeDonnees->rollBack();
+			}
+			Flash::set('error', 'Suppression définitive impossible : des données liées existent ou le journal n’a pas pu être écrit.');
 			$this->app->redirect('/trash');
 			return;
 		}
 
-		if ($stmt->rowCount() === 0) {
-			Flash::set('error', 'Élément introuvable dans la corbeille.');
-			$this->app->redirect('/trash');
-			return;
-		}
-
-		(new AuditLog($this->app->db()))->log(
-			$_SESSION['user_id'] ?? null,
-			'FORCE_DELETE',
-			$type,
-			$itemId,
-			'Suppression définitive depuis la corbeille',
-			$_SERVER['REMOTE_ADDR'] ?? null
-		);
 		Flash::set('success', 'Élément supprimé définitivement.');
 		$this->app->redirect('/trash');
+	}
+
+	private function messageErreurRestauration(string $type): string
+	{
+		if ($type === 'products') {
+			return 'Impossible de restaurer ce produit : vérifiez qu’il est encore dans la corbeille et restaurez d’abord sa catégorie.';
+		}
+
+		return 'Élément introuvable dans la corbeille ou déjà restauré.';
 	}
 
 	private function managerOnly(): bool

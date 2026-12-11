@@ -17,7 +17,6 @@
 | Adresse du dépôt Git | https://github.com/Aliah-hub/Gargote.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
-
 ---
 
 ## Prérequis : niveau 3, partie 1 validée
@@ -28,15 +27,15 @@
 - [x] Historique des changements de statut visible dans le détail d'une commande
 - [x] Les tests de sécurité de la partie 1 sont réussis
 
-**Points de la partie 1 encore fragiles à corriger avant de continuer :** Aucun point bloquant signalé dans le suivi de la partie 1. Garder `PRAGMA foreign_keys = ON;` lors des vérifications et évolutions du schéma SQLite.
-
+**Points de la partie 1 encore fragiles à corriger avant de continuer :**
+Aucun problème n’a été signalé dans la partie 1. Il faut garder `PRAGMA foreign_keys = ON;` pour vérifier et modifier la structure de la base SQLite.
 ---
 
 ## Vue d'ensemble
 
 | # | Étape | Responsable (ETU) | Statut | Date de fin |
 |---|---|---|---|---|
-| 1 | Corbeille et restauration | ETU004352 | En cours | … |
+| 1 | Corbeille et restauration | ETU004352 | Terminé | 2026-12-11 |
 | 2 | Alertes du tableau de bord | ETU004221 | À faire | … |
 | 3 | Préférences de l'utilisateur | ETU004352 | À faire | … |
 | 4 | Gestion de la perte de connexion | ETU004221 | À faire | … |
@@ -49,20 +48,22 @@
 
 | Fonction | Fait | Date | Attribué à / réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | ETU004352 |
-| Restauration d'un élément | [ ] | … | ETU004352 |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | ETU004352 |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | ETU004352 |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | ETU004352 |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 2026-12-11 | ETU004352 |
+| Restauration d'un élément | [x] | 2026-12-11 | ETU004352 |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 2026-12-11 | ETU004352 |
+| Restauration et suppression définitive écrites dans le journal | [x] | 2026-12-11 | ETU004352 |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 2026-12-11 | ETU004352 |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-…
+Quand on restaure un élément, seuls ses propres éléments sont restaurés. Les données liées ne sont pas restaurées automatiquement.
+Par exemple, il faut d'abord restaurer une catégorie avant de restaurer un produit. Restaurer une catégorie ne restaure pas ses produits. De même, restaurer une commande ne restaure pas son client.
+Les lignes et l'historique restent toujours liés à la commande.
+Cette règle évite de réactiver des données sans le vouloir et permet de respecter les liens entre les données de la base.
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-…
-
+Non, la corbeille ne se vide pas toute seule. Seul un administrateur peut supprimer définitivement un élément après avoir vérifié. Cela évite de perdre des données par erreur.
 ---
 
 ## Étape 2 : Alertes du tableau de bord
@@ -165,14 +166,15 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
+| Étape 1 (Corbeille et restauration) | Claude | Aide à corriger les erreurs de l'implémentation et à expliquer la suppression logique/définitive, les transactions et les clés étrangères. | Tests d'intégration isolés avec SQLite à partir de `gargote.sql` : rôles, restauration, dépendances, suppressions et journalisation. | Restauration et suppression définitive rendues atomiques avec leur journalisation ; règle de restauration des données liées documentée et vérifiée. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Aucune réponse de Claude n'a été identifiée comme fausse pendant cette étape. Les propositions ont été confrontées au schéma SQLite et aux tests de restauration et de suppression définitive.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+La suppression logique garde la ligne dans la base et la marque avec `deleted_at`, ce qui permet de la retrouver dans la corbeille. La suppression définitive retire la ligne ; les clés étrangères peuvent l'empêcher si d'autres données en dépendent. Restaurer un élément ne restaure donc pas automatiquement ses données liées.
 
 ---
 
