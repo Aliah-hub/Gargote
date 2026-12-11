@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\models\Order;
+use app\models\PreferenceUtilisateur;
 use app\models\Product;
 use app\utils\Csrf;
 use app\utils\Flash;
@@ -26,6 +27,7 @@ class DashboardController
 			return;
 		}
 		$db = $this->app->db();
+		$preferences = (new PreferenceUtilisateur($db))->obtenir((int) $_SESSION['user_id']);
 		$productModel = new Product($db);
 		$orderModel = new Order($db);
 		$todayDate = date('Y-m-d');
@@ -82,6 +84,7 @@ class DashboardController
 			'pendingOrders' => (int) $pending,
 			'lowStockCount' => $productModel->lowStockCount(),
 			'overdueOrderCount' => $orderModel->overdueCount(),
+			'notificationsActives' => (int) $preferences['notifications_actives'] === 1,
 			'chart' => $chart,
 			'period' => $period,
 			'periodRevenue' => (int) $revenue,

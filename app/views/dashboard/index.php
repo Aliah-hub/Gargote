@@ -1,5 +1,9 @@
 <?php
+
+use app\utils\Traduction;
+
 $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
+$traduire = static fn(string $texte): string => Traduction::traduire($texte);
 $active = 'dashboard';
 include __DIR__ . '/../layouts/header.php';
 $period = (int) ($period ?? 30);
@@ -41,38 +45,38 @@ $displayRevenue = (int) ($periodRevenue ?? $revenueToday ?? 0);
 		</article>
 	</section>
 
-	<section class="dashboard-alerts" aria-label="Alertes du tableau de bord">
+	<?php if ($notificationsActives ?? true): ?>
+	<section class="dashboard-alerts" aria-label="<?= $e($traduire('Notifications')) ?>">
 		<article class="card dashboard-alert">
 			<span class="dashboard-alert-icon" aria-hidden="true">⚠</span>
 			<div>
-				<h2>Stock bas</h2>
+				<h2><?= $e($traduire('Stock bas')) ?></h2>
 				<p>
 					<?php if ((int) ($lowStockCount ?? 0) === 0): ?>
-						Aucun produit n'a un stock bas (seuil : 5 unités).
+						<?= $e($traduire("Aucun produit n'a un stock bas (seuil : 5 unités).")) ?>
 					<?php else: ?>
-						<strong><?= (int) $lowStockCount ?></strong> produit<?= (int) $lowStockCount > 1 ? 's' : '' ?>
-						ont un stock inférieur ou égal à 5 unités.
+						<strong><?= (int) $lowStockCount ?></strong> <?= $e($traduire('produit(s) ont un stock inférieur ou égal à 5 unités.')) ?>
 					<?php endif; ?>
 				</p>
-				<a href="/products?stock=low">Voir les produits concernés</a>
+				<a href="/products?stock=low"><?= $e($traduire('Voir les produits concernés')) ?></a>
 			</div>
 		</article>
 		<article class="card dashboard-alert">
 			<span class="dashboard-alert-icon" aria-hidden="true">◷</span>
 			<div>
-				<h2>Commandes en retard</h2>
+				<h2><?= $e($traduire('Commandes en retard')) ?></h2>
 				<p>
 					<?php if ((int) ($overdueOrderCount ?? 0) === 0): ?>
-						Aucune commande non terminée depuis au moins 30 minutes.
+						<?= $e($traduire('Aucune commande non terminée depuis au moins 30 minutes.')) ?>
 					<?php else: ?>
-						<strong><?= (int) $overdueOrderCount ?></strong> commande<?= (int) $overdueOrderCount > 1 ? 's' : '' ?>
-						non terminée<?= (int) $overdueOrderCount > 1 ? 's' : '' ?> depuis au moins 30 minutes.
+						<strong><?= (int) $overdueOrderCount ?></strong> <?= $e($traduire('commande(s) non terminée(s) depuis au moins 30 minutes.')) ?>
 					<?php endif; ?>
 				</p>
-				<a href="/orders?overdue=1">Voir les commandes concernées</a>
+				<a href="/orders?overdue=1"><?= $e($traduire('Voir les commandes concernées')) ?></a>
 			</div>
 		</article>
 	</section>
+	<?php endif; ?>
 
 	<section class="card chart-card">
 		<div class="page-heading">

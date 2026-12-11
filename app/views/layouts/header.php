@@ -1,9 +1,14 @@
+<?php
+
+use app\utils\Traduction;
+
+?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= Traduction::codeLangue() ?>">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title><?= $e($title ?? 'Gargote') ?></title>
+	<title><?= $e(Traduction::traduire($title ?? 'Gargote')) ?></title>
 	<link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>

@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\models\AuditLog;
+use app\models\PreferenceUtilisateur;
 use app\models\User;
 use app\utils\Csrf;
 use app\utils\Flash;
+use app\utils\Traduction;
 use app\utils\Validator;
 use flight\Engine;
 
@@ -31,12 +33,14 @@ class ProfileController
 			return;
 		}
 
+		$preferences = (new PreferenceUtilisateur($this->app->db()))->obtenir($userId);
 		$this->app->render('profile/index', [
 			'title' => 'Mon profil — Gargote',
 			'activeMenu' => 'profile',
 			'userName' => $_SESSION['user_name'] ?? $user['full_name'],
 			'userRole' => $_SESSION['user_role'] ?? $user['role'],
 			'user' => $user,
+			'preferences' => $preferences,
 			'oldFullName' => Flash::old('full_name', (string) $user['full_name']),
 			'oldEmail' => Flash::old('email', (string) $user['email']),
 			'csrfToken' => Csrf::token(),
@@ -44,6 +48,45 @@ class ProfileController
 			'error' => Flash::get('error'),
 		]);
 		Flash::clearOld();
+	}
+
+	public function enregistrerPreferences(): void
+	{
+		$request = $this->app->request();
+		if (!Csrf::verify($request->data['csrf_token'] ?? null)) {
+			Flash::set('error', Traduction::traduire('Session expirée. Veuillez réessayer.'));
+			$this->app->redirect('/profile');
+			return;
+		}
+
+		$identifiantUtilisateur = (int) ($_SESSION['user_id'] ?? 0);
+		$utilisateur = (new User($this->app->db()))->findById($identifiantUtilisateur);
+		if ($utilisateur === null) {
+			$this->app->redirect('/login');
+			return;
+		}
+
+		$langue = $request->data['langue'] ?? null;
+		$notificationsActives = $request->data['notifications_actives'] ?? '0';
+		if (
+			!is_string($langue)
+			|| !in_array($langue, ['fr', 'mg'], true)
+			|| !is_string($notificationsActives)
+			|| !in_array($notificationsActives, ['0', '1'], true)
+		) {
+			Flash::set('error', Traduction::traduire('Veuillez choisir une langue et un état de notification valides.'));
+			$this->app->redirect('/profile');
+			return;
+		}
+
+		(new PreferenceUtilisateur($this->app->db()))->enregistrer(
+			$identifiantUtilisateur,
+			$langue,
+			$notificationsActives === '1'
+		);
+		$_SESSION['langue'] = $langue;
+		Flash::set('success', Traduction::traduire('Préférences enregistrées.'));
+		$this->app->redirect('/profile');
 	}
 
 	public function updateProfile(): void

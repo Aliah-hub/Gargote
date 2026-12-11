@@ -10,6 +10,7 @@ PRAGMA foreign_keys = ON;
 DROP TABLE IF EXISTS password_reset_requests;
 DROP TABLE IF EXISTS order_status_history;
 DROP TABLE IF EXISTS audit_logs;
+DROP TABLE IF EXISTS preferences_utilisateur;
 DROP TABLE IF EXISTS order_lines;
 DROP TABLE IF EXISTS orders;
 DROP TABLE IF EXISTS products;
@@ -37,6 +38,17 @@ CREATE TABLE users (
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at TEXT NOT NULL DEFAULT (datetime('now')),
     deleted_at TEXT NULL
+);
+
+-- ============================================================================
+-- 1 bis. Préférences personnelles des utilisateurs
+-- ============================================================================
+CREATE TABLE preferences_utilisateur (
+    utilisateur_id INTEGER PRIMARY KEY,
+    langue TEXT NOT NULL DEFAULT 'fr' CHECK (langue IN ('fr', 'mg')),
+    notifications_actives INTEGER NOT NULL DEFAULT 1 CHECK (notifications_actives IN (0, 1)),
+    modifie_le TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (utilisateur_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 -- ============================================================================

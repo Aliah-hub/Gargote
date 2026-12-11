@@ -24,6 +24,13 @@ class AuthMiddleware
 			return false;
 		}
 
+		$requete = $this->app->db()->prepare(
+			'SELECT langue FROM preferences_utilisateur WHERE utilisateur_id = :utilisateur_id'
+		);
+		$requete->execute(['utilisateur_id' => (int) $_SESSION['user_id']]);
+		$langue = $requete->fetchColumn();
+		$_SESSION['langue'] = $langue === 'mg' ? 'mg' : 'fr';
+
 		return true;
 	}
 

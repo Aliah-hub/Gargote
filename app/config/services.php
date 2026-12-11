@@ -38,6 +38,15 @@ $app->register('db', $pdoClass, [$dsn, null, null, [
 ]]);
 
 $app->db()->exec('PRAGMA foreign_keys = ON;');
+$app->db()->exec(
+	"CREATE TABLE IF NOT EXISTS preferences_utilisateur (
+		utilisateur_id INTEGER PRIMARY KEY,
+		langue TEXT NOT NULL DEFAULT 'fr' CHECK (langue IN ('fr', 'mg')),
+		notifications_actives INTEGER NOT NULL DEFAULT 1 CHECK (notifications_actives IN (0, 1)),
+		modifie_le TEXT NOT NULL DEFAULT (datetime('now')),
+		FOREIGN KEY (utilisateur_id) REFERENCES users(id) ON DELETE CASCADE
+	)"
+);
 
 $productColumns = $app->db()->query('PRAGMA table_info(products)')->fetchAll();
 if (!in_array('stock_quantity', array_column($productColumns, 'name'), true)) {

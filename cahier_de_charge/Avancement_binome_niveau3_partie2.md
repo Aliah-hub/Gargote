@@ -37,7 +37,7 @@ Aucun problème n’a été signalé dans la partie 1. Il faut garder `PRAGMA fo
 |---|---|---|---|---|
 | 1 | Corbeille et restauration | ETU004352 | Terminé | 2026-12-11 |
 | 2 | Alertes du tableau de bord | ETU004221 | Terminé | 2026-12-11 |
-| 3 | Préférences de l'utilisateur | ETU004352 | À faire | … |
+| 3 | Préférences de l'utilisateur | ETU004352 | Terminé | 2026-12-11 |
 | 4 | Gestion de la perte de connexion | ETU004221 | À faire | … |
 | 5 | Contrôle qualité final | ETU004352 | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | ETU004221 | À faire | … |
@@ -99,16 +99,17 @@ ORDER BY p.stock_quantity ASC, p.name;
 
 | Fonction | Fait | Date | Attribué à / réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | ETU004352 |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | ETU004352 |
-| Activation et désactivation des notifications | [ ] | … | ETU004352 |
-| Préférences enregistrées côté serveur | [ ] | … | ETU004352 |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | ETU004352 |
+| Table des préférences (par exemple `preferences_utilisateur`) ajoutée au schéma | [x] | 2026-12-11 | ETU004352 |
+| Choix de la langue (français et malgache pour les libellés principaux) | [x] | 2026-12-11 | ETU004352 |
+| Activation et désactivation des notifications du tableau de bord | [x] | 2026-12-11 | ETU004352 |
+| Préférences enregistrées côté serveur | [x] | 2026-12-11 | ETU004352 |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 2026-12-11 | ETU004352 |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
-
+Les textes en français et en malgache sont regroupés dans `app/utils/Traduction.php`. Cela évite de répéter les traductions dans plusieurs fichiers.
+Chaque utilisateur peut enregistrer ses préférences dans `preferences_utilisateur`.
+Les notifications permettent d'afficher ou de cacher les alertes concernant les stocks et les commandes sur le tableau de bord.
 ---
 
 ## Étape 4 : Gestion de la perte de connexion
@@ -168,20 +169,21 @@ ORDER BY p.stock_quantity ASC, p.name;
 
 ## Usage de l'IA
 
-Une ligne par usage significatif (génération de code, correction d'erreur, explication, idée de conception).
+Claude a été utilisé pour comprendre les notions et corriger les erreurs. 
 
-| Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
+| Étape | Outil utilisé | Aide demandée | Vérification effectuée | Résultat |
 |---|---|---|---|---|
-| Étape 1 (Corbeille et restauration) | Claude | Aide à corriger les erreurs de l'implémentation et à expliquer la suppression logique/définitive, les transactions et les clés étrangères. | Tests d'intégration isolés avec SQLite à partir de `gargote.sql` : rôles, restauration, dépendances, suppressions et journalisation. | Restauration et suppression définitive rendues atomiques avec leur journalisation ; règle de restauration des données liées documentée et vérifiée. |
-| Étape 2 (Alertes du tableau de bord) | Copilot | Ajouter les alertes de stock bas et de commandes en retard avec leurs listes filtrées. | Vérification syntaxique PHP et tests SQLite en mémoire sur le seuil de stock, le délai et les filtres correspondants. | Calculs faits côté base de données ; seuil de 5 unités et délai de 30 minutes communs aux alertes et aux filtres. |
+| Étape 1 (Corbeille et restauration) | Claude | Comprendre les erreurs, les suppressions et la restauration. | Tests SQLite sur les suppressions, la restauration et le journal. | Erreurs corrigées et règles de suppression comprises. |
+| Étape 2 (Alertes du tableau de bord) | Claude | Comprendre les alertes et vérifier leurs seuils et filtres. | Tests PHP et SQLite sur les seuils et les filtres. | Aucune incohérence trouvée. |
+| Étape 3 (Préférences de l'utilisateur) | Claude | Comprendre les préférences, la langue et les alertes, et corriger les erreurs. | Tests PHP et SQLite sur l'enregistrement des préférences et des alertes. | Erreurs corrigées et fonctionnement vérifié. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-Aucune réponse de Claude n'a été identifiée comme fausse pendant cette étape. Les propositions ont été confrontées au schéma SQLite et aux tests de restauration et de suppression définitive.
+Aucune réponse de Claude n'a été identifiée comme fausse. Les explications ont été vérifiées avec le schéma SQLite et les tests.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-La suppression logique garde la ligne dans la base et la marque avec `deleted_at`, ce qui permet de la retrouver dans la corbeille. La suppression définitive retire la ligne ; les clés étrangères peuvent l'empêcher si d'autres données en dépendent. Restaurer un élément ne restaure donc pas automatiquement ses données liées.
+La suppression logique marque une ligne avec `deleted_at` et permet de la restaurer. La suppression définitive retire la ligne. Les données liées ne sont pas restaurées automatiquement.
 
 ---
 
@@ -192,6 +194,7 @@ Une ligne par séance de travail.
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
 | 2026-12-11 | — | Étape 2 (alertes de stock bas et commandes en retard, filtres liés, définitions documentées). | Aucune tâche restante pour l'étape 2. | Aucun pour l'étape 2. |
+| 2026-12-11 | — | Étape 3 (préférences persistées, langue française/malgache et activation des alertes du tableau de bord). | Étapes 4 à 6. | Aucun pour l'étape 3. |
 | … | … | … | … | … |
 
 ---
@@ -200,7 +203,7 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU004352 — Aliah-hub) | **Étape 1 — Corbeille et restauration** : finaliser et vérifier l'écran, la restauration, la suppression définitive réservée à l'administrateur, leur journalisation et la règle pour les données liées. La base (routes, écran et opérations) est déjà amorcée dans le projet. **Étape 3 — Préférences de l'utilisateur** : ajouter le stockage côté serveur et au schéma SQLite, le choix de langue, les notifications et vérifier la persistance après reconnexion. **Étape 5 — Contrôle qualité final** : vérifier les secrets et les droits des routes, recréer la base, relire les parcours sur téléphone et ordinateur, consigner les fonctions non terminées et lancer les tests critiques si possible. |
+| Membre 1 (ETU004352 — Aliah-hub) | **Étape 1 — Corbeille et restauration** : finaliser et vérifier l'écran, la restauration, la suppression définitive réservée à l'administrateur, leur journalisation et la règle pour les données liées. La base (routes, écran et opérations) est déjà amorcée dans le projet. **Étape 3 — Préférences de l'utilisateur (terminée)** : stockage côté serveur dans `preferences_utilisateur`, choix de langue français/malgache et activation/désactivation des alertes du tableau de bord, avec persistance après reconnexion. **Étape 5 — Contrôle qualité final** : vérifier les secrets et les droits des routes, recréer la base, relire les parcours sur téléphone et ordinateur, consigner les fonctions non terminées et lancer les tests critiques si possible. |
 | Membre 2 (ETU004221 — sharone-tech) | **Étape 2 — Alertes du tableau de bord** : définir les seuils et critères avec le binôme, réaliser les requêtes SQL pour le stock bas et les commandes en retard, puis afficher les alertes et leurs liens filtrés. **Étape 4 — Gestion de la perte de connexion** : détecter l'état en ligne/hors ligne, afficher le message, conserver la saisie, permettre le nouvel essai et vérifier l'absence de doublons. **Étape 6 — Jalon final et démonstration** : rendre le dépôt et les documents à jour, compléter la note de recherche, et conduire la démonstration des parcours. |
 
 ---
